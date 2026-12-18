@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import SubnetTool from '../../components/SubnetTool.astro';
+---
+
+<BaseLayout
+  title="Kalkulator Subnet: Hitung Subnet, Broadcast, dan Host"
+  description="Kalkulator subnet gratis yang langsung menampilkan alamat jaringan, broadcast, subnet mask, wildcard, jumlah host, dan bentuk biner dari alamat IP kamu. Dihitung di browser, tanpa kirim ke server."
+  type="website"
+  hasAlternate
+>
+  <Fragment slot="header"><Header /></Fragment>
+  <SubnetTool lang="id" />
+  <Fragment slot="footer"><Footer /></Fragment>
+</BaseLayout>

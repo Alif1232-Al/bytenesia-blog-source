@@ -1,0 +1,189 @@
+---
+import { siteConfig } from '../site.config';
+import { alternatePaths, rssHref, type Lang } from '../lib/i18n';
+
+export interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string;
+  type?: string;
+  lang?: Lang;
+  hasAlternate?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = '/og-default.png',
+  canonicalURL,
+  type = 'website',
+  lang = 'id',
+  hasAlternate = false,
+  noindex = false,
+} = Astro.props;
+
+const alternates = hasAlternate ? alternatePaths(lang, Astro.url.pathname) : null;
+const canonical = canonicalURL || new URL(Astro.url.pathname, siteConfig.url).href;
+
+const defaultDescription = description || (lang === 'en'
+  ? 'ByteNesia - Inspiring people through technology. Tips, tutorials, and tech insights for everyone.'
+  : 'ByteNesia - Menginspirasi masyarakat melalui teknologi. Tips, tutorial, dan wawasan tech untuk semua.');
+
+const siteTitle = siteConfig.name;
+const fullTitle = title === 'Home' ? `${siteTitle} - ${lang === 'en' ? 'Tips, Tutorials & Tech Insights' : 'Tips, Tutorial & Wawasan Teknologi'}` : `${title} | ${siteTitle}`;
+---
+
+<!DOCTYPE html>
+<html lang={lang} class="scroll-smooth scroll-pb-16 overflow-x-clip">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0D1117" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+    <meta name="description" content={defaultDescription} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={defaultDescription} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL || new URL(Astro.url.pathname, siteConfig.url).href} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:site_name" content={siteTitle} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={defaultDescription} />
+    <meta name="twitter:image" content={new URL(image, Astro.site)} />
+
+    <!-- Canonical -->
+    <link rel="canonical" href={canonical} />
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="id" href={new URL(alternates.id, siteConfig.url).href} />
+        <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteConfig.url).href} />
+        <link rel="alternate" hreflang="x-default" href={new URL(alternates.id, siteConfig.url).href} />
+      </>
+    )}
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <!-- RSS: satu feed per bahasa, yang ID untuk /rss.xml dan EN untuk /en/rss.xml -->
+    <link rel="alternate" type="application/rss+xml" title={lang === 'en' ? 'ByteNesia (English)' : siteTitle} href={rssHref(lang)} />
+
+    <title>{fullTitle}</title>
+
+    <!-- JSON-LD Website Schema -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "ByteNesia",
+      "url": "https://bytenesia.web.id",
+      "description": "Sumber informasi teknologi yang independen, kritis, dan berpihak pada kepentingan pengguna.",
+      "publisher": {
+        "@type": "Organization",
+        "name": "ByteNesia",
+        "url": "https://bytenesia.web.id"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://bytenesia.web.id/blog?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    })} />
+
+    <!-- JSON-LD Organization Schema -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "ByteNesia",
+      "url": "https://bytenesia.web.id",
+      "logo": "https://bytenesia.web.id/favicon.svg",
+      "sameAs": [
+        "https://github.com/Alif1232-Al",
+        "https://instagram.com/bytenesia.afrizalab"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "halo@bytenesia.web.id",
+        "contactType": "customer service"
+      }
+    })} />
+
+    <!-- Google AdSense -->
+    <meta name="google-adsense-account" content="ca-pub-3982921345836295">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3982921345836295" crossorigin="anonymous"></script>
+
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SL0EQBKKP9"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SL0EQBKKP9');
+    </script>
+
+    <!-- Cloudflare Web Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "848bf4addaa648ceada0991e6bfd85ba"}'></script>
+
+    <script is:inline>
+      // Theme init - runs before body renders to prevent flash
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const prefersLight = typeof window.matchMedia === 'function'
+          && window.matchMedia('(prefers-color-scheme: light)').matches;
+        const theme = stored || (prefersLight ? 'light' : 'dark');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        window.__theme = theme;
+      })();
+    </script>
+
+    <style is:inline>
+      /* Clip horizontal overflow at root — 'clip' unlike 'hidden' does NOT create a scroll container, so sticky still works */
+      html { overflow-x: clip; }
+      /* Light mode base */
+      html:not(.dark) body {
+        background-color: #FAFAFA;
+        color: #111827;
+      }
+      /* Dark mode base */
+      html.dark body {
+        background-color: #0D1117;
+        color: #F3F4F6;
+      }
+      /* Never let media exceed container */
+      img, video, svg { max-width: 100%; height: auto; display: block; }
+      pre, table { max-width: 100%; overflow-x: auto; }
+      /* Prevent long text from breaking layout */
+      .prose { overflow-wrap: break-word; word-break: break-word; min-width: 0; }
+      /* Prevent all page sections from exceeding viewport */
+      header, main, footer, nav, article { max-width: 100vw; overflow-x: clip; }
+    </style>
+  </head>
+  <body class="antialiased transition-colors duration-300">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:inline-flex focus:items-center focus:min-h-[44px] focus:px-4 focus:py-3 focus:rounded-lg focus:bg-[#39FF14] focus:text-[#0D1117] focus:text-sm focus:font-semibold">
+      {lang === 'en' ? 'Skip to content' : 'Lompat ke konten'}
+    </a>
+    <div class="min-h-screen flex flex-col">
+      <slot name="header" />
+      <main id="main" class="flex-1" tabindex="-1">
+        <slot />
+      </main>
+      <slot name="footer" />
+    </div>
+  </body>
+</html>

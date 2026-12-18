@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+/dist.tar
+/dist.zip
+/bytenesia-dist-series-webid.tar.gz

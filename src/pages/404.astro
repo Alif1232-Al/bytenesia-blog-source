@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getPublishedPosts, getSlug, postData } from '../lib/posts';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('blog');
+const recent = getPublishedPosts(all).slice(0, 3);
+const recentEn = getPublishedPosts(await getCollection('blog-en')).slice(0, 3);
+
+const popular = [
+  { id: 'id', label: 'Terbaru', hrefs: recent.map((p) => ({ href: `/blog/${getSlug(p)}/`, title: postData(p).title })) },
+  { id: 'en', label: 'Latest in English', hrefs: recentEn.map((p) => ({ href: `/en/blog/${getSlug(p)}/`, title: postData(p).title })) },
+];
+---
+
+<BaseLayout title="404" description="Halaman tidak ditemukan. Page not found.">
+  <Fragment slot="header">
+    <Header />
+  </Fragment>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="text-center mb-10">
+      <p class="text-7xl sm:text-8xl font-extrabold text-[#1A8A0A]/20 dark:text-[#39FF14]/20 leading-none mb-4" aria-hidden="true">404</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+        <span data-404="id">Halaman Tidak Ditemukan</span><span data-404="en" class="hidden">Page Not Found</span>
+      </h1>
+      <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">
+        <span data-404="id">Sepertinya halaman yang kamu cari sudah dipindahkan atau tidak tersedia.</span><span data-404="en" class="hidden">The page you were after moved, or never existed.</span>
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="/" class="inline-flex items-center px-6 py-3.5 bg-[#39FF14] text-[#0D1117] font-bold rounded-xl hover:bg-[#2DD408] transition-colors duration-300 min-h-[44px]">
+          <span data-404="id">Kembali ke Home</span><span data-404="en" class="hidden">Back to Home</span>
+        </a>
+        <a href="/blog/" class="inline-flex items-center px-6 py-3.5 border border-gray-300 dark:border-[#39FF14]/30 text-gray-900 dark:text-white font-semibold rounded-xl hover:bg-gray-100 dark:hover:bg-[#161B22] transition-colors min-h-[44px]">
+          <span data-404="id">Cari di Blog</span><span data-404="en" class="hidden">Browse the Blog</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      {popular.map((group) => (
+        <div class="border-t border-gray-200 dark:border-[#39FF14]/15 pt-4">
+          <h2 class="text-sm font-semibold text-[#1A8A0A] dark:text-[#39FF14] mb-3">{group.label}</h2>
+          <ul class="space-y-1">
+            {group.hrefs.map((item) => (
+              <li>
+                <a href={item.href} class="inline-flex items-center min-h-[44px] text-gray-700 dark:text-gray-300 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] transition-colors">
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <Fragment slot="footer">
+    <Footer />
+  </Fragment>
+</BaseLayout>
+
+<script is:inline>
+  // Host statis hanya menyajikan satu 404.html untuk semua URL, jadi "/en/404" tidak pernah dipanggil.
+  // Daripada membuat halaman EN yang tak terpakai, teksnya dipilih di sisi klien:
+  // Indonesian sebagai default (aman untuk crawler tanpa JavaScript), English untuk pengunjung yang memintanya.
+  (() => {
+    const wantsEnglish = (() => {
+      if (location.pathname.startsWith('/en')) return true;
+      const stored = localStorage.getItem('theme-lang');
+      if (stored) return stored === 'en';
+      return (navigator.language || '').toLowerCase().startsWith('en');
+    })();
+    if (!wantsEnglish) return;
+    document.querySelectorAll('[data-404="en"]').forEach((el) => el.classList.remove('hidden'));
+    document.querySelectorAll('[data-404="id"]').forEach((el) => el.classList.add('hidden'));
+    document.documentElement.lang = 'en';
+  })();
+</script>

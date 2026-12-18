@@ -1,0 +1,8 @@
+Memulai Homelab: Panduan Lengkap untuk Pemula
+
+Pelajari cara membangun homelab sendiri dari nol. Dari pemilihan hardware hingga setup software, semuanya dijelaskan secara lengkap.
+
+Baca lengkap di bio link!
+bytenesia.afrizalab.my.id/blog
+
+#Homelab #SelfHosted #HomeServer #NAS #Docker #Linux #Networking #DIYTech #Teknologi #TechNews #OpenSource #SelfHosted #IndonesiaTech #TechIndonesia #KomunitasTech #android #web-server #termux #self-hosted #diy

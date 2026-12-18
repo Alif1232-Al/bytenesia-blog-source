@@ -1,0 +1,68 @@
+---
+import { t, type Lang } from '../lib/i18n';
+const { lang = 'id' } = Astro.props as { lang?: Lang };
+---
+
+<div id="search" class="relative" data-empty={t(lang, 'search-empty')} data-lang={lang}>
+  <div class="relative">
+    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 dark:text-[#39FF14]/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </svg>
+    <label for="search-input" class="sr-only">{t(lang, 'search-placeholder')}</label>
+    <input type="search" id="search-input" placeholder={t(lang, 'search-placeholder')} autocomplete="off"
+      class="w-full pl-12 pr-4 py-3 bg-white dark:bg-[#161B22] border border-gray-200 dark:border-[#39FF14]/20 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#39FF14] focus:border-transparent transition-all" />
+  </div>
+  <div id="search-results" role="region" aria-live="polite" aria-label={t(lang, 'search-results-label')} class="hidden mt-3 bg-white dark:bg-[#161B22] border border-gray-200 dark:border-[#39FF14]/20 rounded-xl shadow-xl overflow-hidden max-h-96 overflow-y-auto"></div>
+</div>
+
+<script type="module">
+  const searchRoot = document.getElementById('search');
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  if (!searchInput || !searchResults) throw new Error('Search elements not found');
+
+  const emptyLabel = searchRoot?.getAttribute('data-empty') || 'No results found.';
+  const scope = searchRoot?.getAttribute('data-lang') || 'id';
+
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+
+  const loadPagefind = () => import('/pagefind/pagefind.js');
+
+  let debounceTimer;
+  let pagefindPromise;
+
+  searchInput.addEventListener('input', (e) => {
+    clearTimeout(debounceTimer);
+    const query = e.target.value.trim();
+    if (query.length < 2) { searchResults.classList.add('hidden'); return; }
+
+    debounceTimer = setTimeout(async () => {
+      try {
+        pagefindPromise = pagefindPromise || loadPagefind();
+        const pagefind = await pagefindPromise;
+        const results = await pagefind.search(query, { filters: { lang: scope } });
+        const items = await Promise.all(results.results.slice(0, 10).map((r) => r.data()));
+
+        if (items.length === 0) {
+          searchResults.innerHTML = `<div class="p-4 text-sm text-gray-500">${escapeHtml(emptyLabel)}</div>`;
+        } else {
+          searchResults.innerHTML = items.map((item) => `
+            <a href="${escapeHtml(item.url)}" class="block p-4 hover:bg-[#39FF14]/5 transition-colors border-b border-gray-100 dark:border-[#39FF14]/10 last:border-0">
+              <h4 class="font-semibold text-gray-900 dark:text-white text-sm">${escapeHtml(item.meta?.title || 'Untitled')}</h4>
+              <p class="text-xs text-gray-500 mt-1 line-clamp-2">${escapeHtml(item.excerpt || '')}</p>
+            </a>
+          `).join('');
+        }
+        searchResults.classList.remove('hidden');
+      } catch (err) {
+        console.error('Search error:', err);
+      }
+    }, 300);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.classList.add('hidden');
+  });
+</script>

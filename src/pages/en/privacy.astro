@@ -1,0 +1,150 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+
+const updated = '29 September 2026';
+---
+
+<LegalLayout
+  lang="en"
+  title="Privacy Policy"
+  description="ByteNesia privacy policy: what data is collected, which third party services are used, and what rights you have."
+  updated={updated}
+>
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">1. Summary</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      ByteNesia is a personal blog run by one person. There is no user database, no accounts, and no selling of data. What is kept is aggregate visit statistics that cannot be traced back to you as an individual.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">2. Third party services that receive data</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-3">
+      Pages load scripts and images from other companies, with no form to fill in. Each of them has its own policy, linked below as published.
+    </p>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Google Analytics 4</a>
+          {' - '} records pages visited, session duration, and traffic source, anonymously.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Google AdSense</a>
+          {' - '} serves ads and may use cookies to measure impressions and clicks.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Google Fonts</a>
+          {' - '} serves font files. Every request to Google exposes your IP address.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Cloudflare Web Analytics</a>
+          {' - '} aggregate page performance and visitor counts, without cookies.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Cloudflare Turnstile</a>
+          {' - '} checks the contact form against spam. Data goes to Cloudflare.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://formspree.io/privacy" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Formspree</a>
+          {' - '} receives the email address submitted through the contact form and the newsletter.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://github.com/giscus/giscus" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Giscus (GitHub Discussions)</a>
+          {' - '} stores article comments as GitHub discussions. What you give GitHub is covered by the GitHub privacy policy.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://unsplash.com/privacy" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">Unsplash</a>
+          {' - '} serves article cover images. Your IP address is visible to Unsplash each time one loads.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <a href="https://www.worldvectorlogo.com/" target="_blank" rel="noopener" class="font-semibold text-gray-900 dark:text-white hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">WorldVectorLogo</a>
+          {' - '} serves logo images on a few articles.
+        </span>
+      </li>
+    </ul>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">3. Cookies and local storage</h2>
+    <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <strong class="text-gray-900 dark:text-white">localStorage, not a cookie</strong> {' - '}
+          your light or dark theme choice is stored under the key <code class="font-mono text-sm">theme</code>. It never reaches our servers and can be removed from your browser settings.
+        </span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>
+          <strong class="text-gray-900 dark:text-white">third party cookies</strong> {' - '}
+          set by Google AdSense, Google Analytics, and Cloudflare. We do not control their contents, and removing them makes served ads less relevant.
+        </span>
+      </li>
+    </ul>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">4. Data you send on purpose</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      Two places on this site ask for data, and both are optional. The contact form and the newsletter send your name and email through Formspree to the author's inbox. Commenting means signing in with your own GitHub account, because comments run through Giscus.
+    </p>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mt-3">
+      Email addresses are not sold, not shared, and not used for bulk sending. To stop the newsletter, reply to any issue asking to unsubscribe and the address is deleted from the list.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">5. Your rights</h2>
+    <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>Delete cookies and site data through your browser settings.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>Turn off personalised ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener" class="text-[#1A8A0A] dark:text-[#39FF14] hover:underline">Google Ads Settings</a>.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>Ask for deletion of anything you submitted through a form or comment, by contacting the author.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span>Withdraw consent for personalised advertising in the EEA and the UK, through <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="text-[#1A8A0A] dark:text-[#39FF14] hover:underline">Google Privacy &amp; Terms</a>.</span>
+      </li>
+    </ul>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">6. Data storage</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      This site stores no data about you on our servers. All pages are static and served from a CDN, and no server of ours receives your requests beyond the third parties listed above.
+    </p>
+  </div>
+</LegalLayout>

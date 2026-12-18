@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import SubnetTool from '../../../components/SubnetTool.astro';
+---
+
+<BaseLayout
+  title="Subnet Calculator: Network, Broadcast, and Host Count"
+  description="A free subnet calculator that shows the network address, broadcast address, subnet mask, wildcard mask, usable host count, and the binary form of your IP. Runs in your browser, nothing is sent to a server."
+  type="website"
+  lang="en"
+  hasAlternate
+>
+  <Fragment slot="header"><Header lang="en" /></Fragment>
+  <SubnetTool lang="en" />
+  <Fragment slot="footer"><Footer lang="en" /></Fragment>
+</BaseLayout>

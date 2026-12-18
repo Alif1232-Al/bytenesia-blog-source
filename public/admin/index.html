@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex" />
+  <title>ByteNesia Admin</title>
+</head>
+<body>
+  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script>
+    CMS.registerPreviewTemplate("blog", ({ entry, widgetFor }) => {
+      return `<div style="max-width:700px;margin:2rem auto;font-family:system-ui,sans-serif;">
+        <h1 style="font-size:1.8rem;margin-bottom:0.5rem;">${entry.getIn(["data", "title"])}</h1>
+        <p style="color:#666;margin-bottom:1.5rem;">${entry.getIn(["data", "description"])}</p>
+        <div class="prose">${widgetFor("body")}</div>
+      </div>`;
+    });
+  </script>
+</body>
+</html>

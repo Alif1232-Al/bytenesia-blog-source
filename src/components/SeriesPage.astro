@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PostCard from '../components/PostCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { isPublished, getSlug } from '../lib/posts';
+import { seriesHref, type SeriesDef } from '../lib/series';
+import { prefix, type Lang } from '../lib/i18n';
+
+export interface Props {
+  series: SeriesDef;
+  posts: any[];
+  lang?: Lang;
+}
+
+const { series, posts, lang = 'id' } = Astro.props;
+const isEn = lang === 'en';
+
+const t = (id: string, en: string) => (isEn ? en : id);
+
+const bySlug = new Map(posts.map((p) => [getSlug(p), p]));
+const ordered: { post: any; order: number }[] = series.parts
+  .map((p) => {
+    const post = bySlug.get(p.slug);
+    return post && isPublished(post) ? { post, order: p.order } : null;
+  })
+  .filter((x): x is { post: any; order: number } => x !== null);
+
+const seriesPosts = ordered.map((o) => o.post);
+const publishedCount = seriesPosts.length;
+const totalParts = series.totalParts;
+const progress = Math.min(100, Math.round((publishedCount / totalParts) * 100));
+
+const lastPostDate = publishedCount
+  ? new Date(Math.max(...seriesPosts.map((p) => new Date(p.frontmatter.date).valueOf())))
+  : null;
+
+const seriesTitle = isEn ? series.titleEn : series.title;
+const seriesDescription = isEn ? series.descriptionEn : series.description;
+const hostname = `srv-${series.slug.split('-')[0]}-01.bytenesia`;
+const blogHref = prefix(lang, '/blog');
+---
+
+<BaseLayout
+  title={seriesTitle}
+  description={seriesDescription}
+  type="website"
+  lang={lang}
+  hasAlternate
+>
+  <Fragment slot="header"><Header lang={lang} /></Fragment>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <a href={blogHref} class="inline-flex items-center gap-2 text-[#1A8A0A] dark:text-[#39FF14] hover:underline mb-6 text-sm">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      {t('Semua Blog', 'All Blog Posts')}
+    </a>
+
+    <div class="grid lg:grid-cols-3 gap-8 lg:gap-12">
+      <div class="lg:col-span-2">
+        <p class="font-mono text-sm text-[#1A8A0A] dark:text-[#39FF14] mb-3">{seriesHref(series, lang)}</p>
+        <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 text-gray-900 dark:text-white">{seriesTitle}</h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">{seriesDescription}</p>
+        <p class="mt-3 text-gray-500 dark:text-gray-400">
+          {t('Ditulis berurutan, jadi kamu bisa ikut dari part pertama.', 'Written in order, so you can start from part one.')}
+        </p>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mt-6 text-sm">
+          <span class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+            <svg class="w-4 h-4 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            {publishedCount} {t('bagian terbit', 'parts published')}
+          </span>
+          {lastPostDate && (
+            <span class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+              <svg class="w-4 h-4 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              {t('Update terakhir', 'Last update')} {lastPostDate.toLocaleDateString(isEn ? 'en-US' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+
+    {series.slug === 'jaringan' && (
+      <a
+        href={prefix(lang, '/tools/kalkulator-subnet')}
+        class="mt-8 flex flex-col sm:flex-row sm:items-center gap-2 rounded-2xl border border-[#1A8A0A]/30 dark:border-[#39FF14]/30 bg-[#1A8A0A]/5 dark:bg-[#39FF14]/5 p-5 min-h-[44px] transition-colors hover:bg-[#1A8A0A]/10 dark:hover:bg-[#39FF14]/10"
+      >
+        <span class="font-semibold text-[#1A8A0A] dark:text-[#39FF14]">
+          {t('Kalkulator Subnet', 'Subnet Calculator')}
+        </span>
+        <span class="text-sm text-gray-600 dark:text-gray-400">
+          {t('Cek network, broadcast, dan jumlah host sebelum latihan manual di bawah.', 'Check the network, broadcast, and host count before the manual exercises below.')}
+        </span>
+      </a>
+    )}
+
+    <section class="mt-12 rounded-2xl overflow-hidden border border-gray-200 dark:border-[#39FF14]/20 font-mono" aria-label={t('Peta topologi series', 'Series topology map')}>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 bg-white dark:bg-[#0D1117] border-b border-gray-200 dark:border-[#39FF14]/20">
+        <div class="flex gap-1.5" aria-hidden="true">
+          <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+        </div>
+        <span class="text-xs text-gray-500 dark:text-gray-400">{hostname}</span>
+        <span class="ml-auto flex items-center gap-2 text-[#1A8A0A] dark:text-[#39FF14] text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-[#1A8A0A] dark:bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.8)]" aria-hidden="true"></span>
+          {publishedCount}/{totalParts} {t('Nodes Online', 'Nodes Online')}
+        </span>
+        <span class="text-xs text-gray-500 dark:text-gray-400">Progress {progress}%</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-gray-200 dark:bg-[#39FF14]/15 p-px bg-white dark:bg-[#0D1117]">
+        {ordered.map(({ post, order }) => {
+          const slug = getSlug(post);
+          return (
+            <a href={prefix(lang, `/blog/${slug}`)} class="group block bg-white dark:bg-[#0D1117] p-5 min-h-[120px] transition-colors hover:bg-gray-50 dark:hover:bg-[#161B22]">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="flex items-center gap-2 text-xs text-[#1A8A0A] dark:text-[#39FF14]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#1A8A0A] dark:bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.7)]" aria-hidden="true"></span>
+                  NODE-{String(order).padStart(2, '0')}
+                </span>
+                <span class="text-[10px] text-gray-400 dark:text-gray-500">LINK UP</span>
+              </div>
+              <p class="font-sans text-sm font-semibold text-gray-900 dark:text-gray-100 transition-colors leading-snug">
+                {post.frontmatter.title}
+              </p>
+              <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1 truncate">{prefix(lang, `/blog/${slug}`)}</p>
+            </a>
+          );
+        })}
+      </div>
+
+      <div class="flex items-center gap-3 px-5 py-3 bg-white dark:bg-[#0D1117] border-t border-gray-200 dark:border-[#39FF14]/20 text-xs text-gray-500 dark:text-gray-400">
+        <span class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-green-600 dark:bg-[#39FF14]" aria-hidden="true"></span>
+          {t('Online', 'Online')}
+        </span>
+        <span class="text-gray-300 dark:text-gray-600" aria-hidden="true">/</span>
+        <span class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-gray-300 dark:text-gray-600" aria-hidden="true"></span>
+          {t('Rencana', 'Planned')}
+        </span>
+        <span class="ml-auto hidden sm:inline">status: {publishedCount} {t('dari', 'of')} {totalParts} {t('bagian terbit', 'parts published')}</span>
+      </div>
+    </section>
+
+    <AdSlot slot="aboveFold" lang={lang} minHeight="100px" class="mt-0 mb-8" />
+
+    <ol class="mt-12 space-y-5">
+      {ordered.map(({ post, order }, i) => {
+        const isLast = i === seriesPosts.length - 1;
+        const slug = getSlug(post);
+        return (
+          <li class="relative pl-12 sm:pl-14">
+            <span class="absolute left-0 top-1 w-9 h-9 sm:w-10 sm:h-10 rounded-full border font-mono text-sm font-bold flex items-center justify-center bg-[#39FF14]/10 border-[#39FF14]/30 text-[#1A8A0A] dark:text-[#39FF14]">
+              {String(order).padStart(2, '0')}
+            </span>
+            {!isLast && (
+              <span aria-hidden="true" class="absolute left-[17px] sm:left-[19px] top-12 bottom-[-20px] w-px bg-gray-200 dark:bg-[#39FF14]/15"></span>
+            )}
+            <a href={prefix(lang, `/blog/${slug}`)} class="block min-h-[44px] group">
+              <p class="font-mono text-xs text-gray-500 dark:text-gray-400 mb-1">
+                {t('Part', 'Part')} {order} <span class="px-2 py-0.5 ml-2 rounded-full bg-[#39FF14]/10 text-[#1A8A0A] dark:text-[#39FF14] text-xs font-semibold">{t('Terbit', 'Published')}</span>
+              </p>
+              <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white group-hover:text-[#1A8A0A] dark:group-hover:text-[#39FF14] transition-colors">{post.frontmatter.title}</h3>
+              <p class="text-gray-500 dark:text-gray-400 text-sm mt-1 leading-relaxed">{post.frontmatter.description}</p>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+
+    <div class="mt-16 border-t border-gray-200 dark:border-[#39FF14]/10 pt-10">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-2">{t('Artikel dalam Series Ini', 'Articles in This Series')}</h2>
+        <p class="text-gray-500 dark:text-gray-400">{t('Semua bagian yang sudah terbit, dirangkum di satu tempat.', 'Every published part, collected in one place.')}</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {ordered.map(({ post, order }) => {
+          const slug = getSlug(post);
+          return (
+            <div class="flex flex-col">
+              <p class="font-mono text-xs text-[#1A8A0A] dark:text-[#39FF14] mb-2">Part {String(order).padStart(2, '0')}</p>
+              <PostCard
+                title={post.frontmatter.title}
+                description={post.frontmatter.description}
+                date={new Date(post.frontmatter.date)}
+                category={post.frontmatter.category}
+                tags={post.frontmatter.tags}
+                slug={slug}
+                lang={lang}
+                image={post.frontmatter.image}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+
+  <Fragment slot="footer"><Footer lang={lang} /></Fragment>
+</BaseLayout>

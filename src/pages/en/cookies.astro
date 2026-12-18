@@ -1,0 +1,54 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+
+const updated = '29 September 2026';
+---
+
+<LegalLayout
+  lang="en"
+  title="Cookie Policy"
+  description="ByteNesia cookie policy: which cookies are used, what they are for, and how to turn them off."
+  updated={updated}
+>
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">1. Short version</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      ByteNesia sets no cookies of its own to track you. The cookie and local storage entries you see in your browser come from two places: this site's own local storage for your theme choice, and third parties, mostly advertising and analytics.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">2. ByteNesia local storage</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      One value only, under the key <code class="font-mono text-sm">theme</code>, holding your light or dark choice. It is never sent to our servers. To remove it, clear site data through your browser settings.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">3. Third party cookies</h2>
+    <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span><strong class="text-gray-900 dark:text-white">Google AdSense</strong> {' - '} cookies that record ad placement, impressions, and clicks.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span><strong class="text-gray-900 dark:text-white">Google Analytics 4</strong> {' - '} cookies that stitch visits into sessions.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span><strong class="text-gray-900 dark:text-white">Cloudflare</strong> {' - '} security cookies that keep pages reachable.</span>
+      </li>
+    </ul>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mt-3">
+      We neither write nor read the contents of those third party cookies.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">4. Turning cookies off</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      Every modern browser can block cookies. Blocking ad cookies does not break the site, but the ads you see become less relevant because Google can no longer read your preferences. You can also change ad preferences in <a href="https://adssettings.google.com/" target="_blank" rel="noopener" class="text-[#1A8A0A] dark:text-[#39FF14] hover:underline">Google Ads Settings</a>.
+    </p>
+  </div>
+</LegalLayout>

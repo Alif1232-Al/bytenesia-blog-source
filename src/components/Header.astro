@@ -1,0 +1,141 @@
+---
+import { siteConfig } from '../site.config';
+import Logo from './Logo.astro';
+import { t, navLabel, alternatePaths, hasTranslation, prefix, type Lang } from '../lib/i18n';
+const navItems = siteConfig.nav;
+const { lang = 'id' } = Astro.props as { lang?: Lang };
+const currentPath = Astro.url.pathname;
+
+const hasAlternate = hasTranslation(currentPath);
+const switchHref = hasAlternate
+  ? (lang === 'en' ? alternatePaths(lang, currentPath).id : alternatePaths(lang, currentPath).en)
+  : null;
+const switchLabel = lang === 'en' ? 'ID' : 'EN';
+---
+
+<header class="sticky top-0 z-50 backdrop-blur-xl border-b transition-colors duration-300
+  bg-white dark:bg-[#0D1117]/90 border-gray-200 dark:border-[#39FF14]/20">
+  <nav class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <a href={prefix(lang, '/')} class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300
+          bg-[#0D1117] dark:bg-[#0D1117] border border-gray-300 dark:border-[#39FF14]/30
+          group-hover:border-[#39FF14]/60 group-hover:bg-[#161B22]">
+          <Logo class="w-6 h-6" />
+        </div>
+        <div class="flex flex-col">
+          <span class="text-lg font-bold text-[#0D1117] dark:text-[#39FF14] leading-tight">ByteNesia</span>
+        </div>
+      </a>
+
+      <div class="hidden sm:flex items-center gap-1">
+        {navItems.map((item) => {
+          const href = prefix(lang, item.href);
+          const isActive = currentPath === href || (href !== '/' && currentPath.startsWith(href));
+          return (
+          <a href={href} aria-current={isActive ? 'page' : undefined} class:list={[
+            'px-4 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 min-h-[44px] inline-flex items-center',
+            isActive
+              ? 'text-[#1A8A0A] dark:text-[#39FF14] bg-[#39FF14]/10'
+              : 'text-gray-700 dark:text-gray-300 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5',
+          ]}>{navLabel(lang, item.href)}</a>
+          );
+        })}
+      </div>
+
+      <div class="flex items-center gap-1">
+        {switchHref && (
+          <a
+            href={switchHref}
+            class="min-w-[44px] min-h-[44px] px-2 inline-flex items-center justify-center gap-1.5 text-xs font-bold text-gray-600 dark:text-gray-400 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5 rounded-lg transition-colors border border-transparent hover:border-[#39FF14]/30"
+            aria-label={lang === 'en' ? 'Switch to Bahasa Indonesia' : 'Switch to English'}
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+            {switchLabel}
+          </a>
+        )}
+        <a href={`${prefix(lang, '/blog')}#search`} class="hidden sm:inline-flex min-w-[44px] min-h-[44px] items-center justify-center text-gray-700 dark:text-gray-300 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5 rounded-lg transition-colors" aria-label={t(lang, 'search-label')}>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </a>
+        <button id="theme-toggle" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-gray-700 dark:text-gray-300 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5 rounded-lg transition-colors" aria-label={t(lang, 'toggle-theme')}>
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+        <button
+          id="mobile-menu-toggle"
+          data-open={t(lang, 'open-menu')}
+          data-close={t(lang, 'close-menu')}
+          class="sm:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-gray-700 dark:text-gray-300 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5 rounded-lg transition-colors"
+          aria-label={t(lang, 'open-menu')}
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden sm:hidden pb-4 border-t border-gray-100 dark:border-[#39FF14]/10">
+      <div class="flex flex-col gap-1 pt-2">
+        <a href={`${prefix(lang, '/blog')}#search`} class="px-4 py-3 text-sm font-medium rounded-lg transition-all min-h-[44px] inline-flex items-center gap-2.5 text-gray-600 dark:text-gray-400 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          {lang === 'en' ? 'Search' : 'Cari'}
+        </a>
+        {navItems.map((item) => {
+          const href = prefix(lang, item.href);
+          const isActive = currentPath === href || (href !== '/' && currentPath.startsWith(href));
+          return (
+          <a href={href} aria-current={isActive ? 'page' : undefined} class:list={[
+            'px-4 py-3 text-sm font-medium rounded-lg transition-all min-h-[44px] inline-flex items-center',
+            isActive
+              ? 'text-[#1A8A0A] dark:text-[#39FF14] bg-[#39FF14]/10'
+              : 'text-gray-700 dark:text-gray-300 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5',
+          ]}>{navLabel(lang, item.href)}</a>
+          );
+        })}
+        {switchHref && (
+          <a href={switchHref} class="px-4 py-3 text-sm font-semibold rounded-lg transition-all min-h-[44px] inline-flex items-center gap-1.5 text-gray-600 dark:text-gray-400 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:bg-[#39FF14]/5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+            {lang === 'en' ? 'Bahasa Indonesia' : 'English'}
+          </a>
+        )}
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script is:inline>
+  const openLabel = document.getElementById('mobile-menu-toggle')?.dataset.open;
+  const closeLabel = document.getElementById('mobile-menu-toggle')?.dataset.close;
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  });
+
+  const menuToggle = document.getElementById('mobile-menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  function setMenu(open) {
+    if (!menu) return;
+    menu.classList.toggle('hidden', !open);
+    iconOpen?.classList.toggle('hidden', open);
+    iconClose?.classList.toggle('hidden', !open);
+    menuToggle?.setAttribute('aria-expanded', String(open));
+    const label = open ? closeLabel : openLabel;
+    if (label) menuToggle.setAttribute('aria-label', label);
+  }
+
+  menuToggle?.addEventListener('click', () => {
+    setMenu(menu?.classList.contains('hidden') ?? true);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu && !menu.classList.contains('hidden')) {
+      setMenu(false);
+      menuToggle?.focus();
+    }
+  });
+</script>

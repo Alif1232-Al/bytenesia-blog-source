@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, getSlug } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const slugify = (s: string) => s.toLowerCase().trim().replace(/\s+/g, '-');
+  const allPosts = await Astro.glob('../../content/blog/*.md');
+  const publishedPosts = getPublishedPosts(allPosts);
+  const tags = new Set<string>();
+  publishedPosts.forEach((post) => {
+    if (post.frontmatter.tags) post.frontmatter.tags.forEach((tag: string) => tags.add(slugify(tag)));
+    if (post.frontmatter.category) tags.add(slugify(post.frontmatter.category));
+  });
+  return Array.from(tags).map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: publishedPosts.filter(
+        (post) =>
+          post.frontmatter.tags?.some((t: string) => slugify(t) === tag) ||
+          slugify(post.frontmatter.category || '') === tag,
+      ),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const sortedPosts = [...posts].sort((a: any, b: any) => new Date(b.frontmatter.date).valueOf() - new Date(a.frontmatter.date).valueOf());
+const tagDisplayNames: Record<string, string> = { 'tech-tips': 'Tech Tips', homelab: 'Homelab', security: 'Security', networking: 'Networking', lifestyle: 'Lifestyle', ai: 'AI' };
+const displayName = tagDisplayNames[tag] || tag.charAt(0).toUpperCase() + tag.slice(1);
+---
+
+<BaseLayout title={displayName} description={`Artikel tentang ${displayName} di ByteNesia`}>
+  <Fragment slot="header"><Header /></Fragment>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+      <a href="/blog" class="inline-flex items-center gap-2 text-[#1A8A0A] dark:text-[#39FF14] hover:underline mb-4 text-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Semua Blog
+      </a>
+      <h1 class="text-4xl sm:text-5xl font-extrabold mb-3 text-gray-900 dark:text-white">{displayName}</h1>
+      <p class="text-lg text-gray-500 dark:text-gray-400">{posts.length} artikel ditemukan</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {sortedPosts.map((post: any) => (
+        <PostCard title={post.frontmatter.title} description={post.frontmatter.description} date={new Date(post.frontmatter.date)} category={post.frontmatter.category} tags={post.frontmatter.tags} slug={getSlug(post)} image={post.frontmatter.image} />
+      ))}
+    </div>
+  </div>
+  <Fragment slot="footer"><Footer /></Fragment>
+</BaseLayout>

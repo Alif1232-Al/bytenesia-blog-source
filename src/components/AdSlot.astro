@@ -1,0 +1,47 @@
+---
+import { siteConfig } from '../site.config';
+
+export interface Props {
+  slot: keyof typeof siteConfig.adsense.slots | string;
+  /** Minh tinggi biar layout tidak bergeser setelah iklan muncul. */
+  minHeight?: string;
+  format?: 'auto' | 'fluid';
+  lang?: 'id' | 'en';
+  class?: string;
+}
+
+const { slot, minHeight = '280px', format = 'auto', lang = 'id', class: className = '' } = Astro.props;
+
+const slotId = siteConfig.adsense.slots[slot] ?? '';
+const client = siteConfig.adsense.client;
+const label = lang === 'en' ? 'Advertisement' : 'Iklan';
+---
+
+{slotId && (
+  <aside
+    class={`my-8 ${className}`}
+    aria-label={label}
+    data-ad-slot-name={slot}
+  >
+    <p class="text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1 text-center">{label}</p>
+    <div
+      class="w-full overflow-hidden rounded-xl border border-gray-200 dark:border-[#39FF14]/10 bg-white dark:bg-[#161B22] flex items-center justify-center"
+      style={`min-height:${minHeight}`}
+    >
+      <ins
+        class="adsbygoogle block w-full"
+        style="display:block"
+        data-ad-client={client}
+        data-ad-slot={slotId}
+        data-ad-format={format}
+        data-full-width-responsive="true"
+      ></ins>
+    </div>
+  </aside>
+)}
+
+{slotId && (
+  <script is:inline>
+    (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+)}

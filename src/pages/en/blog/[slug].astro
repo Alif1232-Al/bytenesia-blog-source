@@ -1,0 +1,52 @@
+---
+import PostLayout from '../../../layouts/PostLayout.astro';
+import { getPublishedPosts, getRelatedPosts, getSlug } from '../../../lib/posts';
+import { buildSeriesNav } from '../../../lib/series';
+
+export async function getStaticPaths() {
+  const posts = await Astro.glob('../../../content/blog-en/*.md');
+  return posts
+    .filter((p) => getPublishedPosts([p]).length > 0)
+    .map((post) => ({
+      params: {
+        slug: getSlug(post),
+      },
+      props: { post, allPosts: posts },
+    }));
+}
+
+const { post, allPosts } = Astro.props;
+const { title, description, date, updatedDate, category, tags, image, author } = post.frontmatter;
+
+const rawContent = post.rawContent ? post.rawContent() : '';
+const headings = post.getHeadings();
+
+const relatedPosts = getRelatedPosts(allPosts, post, category, tags, 3)
+  .map((p) => ({
+    title: p.frontmatter.title,
+    slug: getSlug(p),
+    description: p.frontmatter.description,
+    category: p.frontmatter.category,
+  }))
+  .filter((p) => p.slug !== getSlug(post));
+
+const seriesNav = buildSeriesNav(post.frontmatter.series as string | undefined, getSlug(post), allPosts, 'en');
+---
+
+<PostLayout
+  lang="en"
+  title={title}
+  description={description}
+  pubDate={new Date(date)}
+  updatedDate={updatedDate ? new Date(updatedDate) : undefined}
+  category={category}
+  tags={tags}
+  image={image}
+  author={author}
+  content={rawContent}
+  headings={headings}
+  relatedPosts={relatedPosts}
+  seriesNav={seriesNav}
+>
+  <post.Content />
+</PostLayout>

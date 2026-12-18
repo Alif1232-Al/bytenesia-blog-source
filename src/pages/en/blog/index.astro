@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Search from '../../../components/Search.astro';
+import Logo from '../../../components/Logo.astro';
+import { t, prefix, type Lang } from '../../../lib/i18n';
+import { getPublishedPosts, getSlug, isPublished } from '../../../lib/posts';
+import { SERIES, getSeriesById, seriesHref } from '../../../lib/series';
+
+const lang: Lang = 'en';
+const allPosts = await Astro.glob('../../../content/blog-en/*.md');
+const sortedPosts = getPublishedPosts(allPosts);
+
+const publishedBySeries = new Map<string, number>();
+for (const post of allPosts) {
+  const id = post.frontmatter.series;
+  if (!id || !isPublished(post)) continue;
+  publishedBySeries.set(id, (publishedBySeries.get(id) ?? 0) + 1);
+}
+
+const seriesWithCount = SERIES.map((series) => ({
+  series,
+  count: publishedBySeries.get(series.id) ?? 0,
+})).filter((entry) => entry.count > 0);
+
+const seriesInfoFor = new Map<string, { label: string; part?: number }>();
+for (const post of allPosts) {
+  const id = post.frontmatter.series;
+  if (!id) continue;
+  const def = getSeriesById(id);
+  if (!def) continue;
+  seriesInfoFor.set(getSlug(post), { label: def.titleEn, part: post.frontmatter.seriesOrder });
+}
+
+const categories = [...new Set(sortedPosts.map((p) => p.frontmatter.category).filter(Boolean))];
+---
+
+<BaseLayout lang="en" title="Blog" description="The latest articles, tutorials, and tech tips from ByteNesia - homelab, security, networking, AI, cloud, and more." hasAlternate>
+  <Fragment slot="header"><Header lang="en" /></Fragment>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+      <h1 class="text-3xl sm:text-5xl font-extrabold mb-4 text-gray-900 dark:text-white">Blog</h1>
+      <p class="text-lg text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">Articles, tutorials, and tech tips</p>
+    </div>
+    <div class="max-w-2xl mx-auto mb-12"><Search lang="en" /></div>
+    {categories.length > 0 && (
+      <div class="flex flex-wrap justify-center gap-2 mb-12">
+        <button class="category-filter px-4 py-2.5 text-sm font-medium rounded-lg bg-[#39FF14]/10 text-[#1A8A0A] dark:text-[#39FF14] border border-[#39FF14]/20 transition-colors min-h-[44px]" data-category="all">All</button>
+        {categories.map((cat) => (
+          <button class="category-filter px-4 py-2.5 text-sm font-medium rounded-lg bg-white dark:bg-[#161B22] text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-[#39FF14]/10 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:border-[#39FF14]/30 transition-colors min-h-[44px]" data-category={cat?.toLowerCase()}>{cat}</button>
+        ))}
+      </div>
+    )}
+    <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {sortedPosts.map((post) => {
+        const slug = getSlug(post);
+        const info = seriesInfoFor.get(slug);
+        return (
+          <div data-category={post.frontmatter.category?.toLowerCase()}>
+            <PostCard
+              lang="en"
+              title={post.frontmatter.title}
+              description={post.frontmatter.description}
+              date={new Date(post.frontmatter.date)}
+              category={post.frontmatter.category}
+              tags={post.frontmatter.tags}
+              slug={slug}
+              image={post.frontmatter.image}
+              seriesLabel={info?.label}
+              seriesPart={info?.part}
+            />
+          </div>
+        );
+      })}
+    </div>
+    {sortedPosts.length === 0 && (
+      <div class="text-center py-20 bg-white dark:bg-[#161B22] rounded-2xl border border-gray-200 dark:border-[#39FF14]/10">
+        <Logo class="w-16 h-16 mx-auto mb-4 opacity-60" />
+        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">No articles yet</h3>
+        <p class="text-gray-600 dark:text-gray-400">The first article is coming soon.</p>
+      </div>
+    )}
+    {seriesWithCount.length > 0 && (
+      <section class="mt-16">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="font-mono text-sm text-[#1A8A0A] dark:text-[#39FF14] mb-1">/en/series</p>
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Browse by Series</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
+              {seriesWithCount.length} series, written in order from scratch.
+            </p>
+          </div>
+          <a href={prefix(lang, '/series')} class="inline-flex items-center px-5 py-2.5 bg-[#39FF14]/10 text-[#1A8A0A] dark:text-[#39FF14] font-semibold rounded-lg border border-[#39FF14]/30 hover:bg-[#39FF14]/20 transition-colors min-h-[44px]">
+            All Series
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {seriesWithCount.map(({ series, count }) => (
+            <a href={seriesHref(series, 'en')} class="group block bg-white dark:bg-[#0D1117] border border-gray-200 dark:border-[#39FF14]/15 rounded-2xl p-5 min-h-[120px] hover:border-[#39FF14]/40 transition-colors">
+              <p class="font-mono text-xs text-[#1A8A0A] dark:text-[#39FF14] mb-2">
+                {seriesHref(series, 'en')} · {count} {count === 1 ? 'part' : 'parts'}
+              </p>
+              <h3 class="font-semibold text-gray-900 dark:text-gray-100 leading-snug group-hover:text-[#1A8A0A] dark:group-hover:text-[#39FF14] transition-colors">
+                {series.titleEn}
+              </h3>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+  <Fragment slot="footer"><Footer lang="en" /></Fragment>
+</BaseLayout>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const filterButtons = document.querySelectorAll('.category-filter');
+    const posts = document.querySelectorAll('#posts-grid > div');
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const category = btn.dataset.category;
+        filterButtons.forEach((b) => {
+          b.classList.remove('bg-[#39FF14]/10', 'text-[#1A8A0A]', 'dark:text-[#39FF14]', 'border-[#39FF14]/20');
+          b.classList.add('bg-white', 'dark:bg-[#161B22]', 'text-gray-500', 'dark:text-gray-400', 'border-gray-200', 'dark:border-[#39FF14]/10');
+        });
+        btn.classList.remove('bg-white', 'dark:bg-[#161B22]', 'text-gray-500', 'dark:text-gray-400', 'border-gray-200', 'dark:border-[#39FF14]/10');
+        btn.classList.add('bg-[#39FF14]/10', 'text-[#1A8A0A]', 'dark:text-[#39FF14]', 'border-[#39FF14]/20');
+        posts.forEach((post) => {
+          post.style.display = (category === 'all' || post.dataset.category === category) ? '' : 'none';
+        });
+      });
+    });
+  });
+</script>

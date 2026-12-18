@@ -1,0 +1,8 @@
+Synology NAS: Panduan Lengkap Setup Private Cloud di Rumah
+
+Mengenal Synology NAS, cara setup dari nol, hingga mengubahnya menjadi private cloud yang aman. Anti Google Drive, data tetap milik kamu.
+
+Baca lengkap di bio link!
+bytenesia.afrizalab.my.id/blog
+
+#Homelab #SelfHosted #HomeServer #NAS #Docker #Linux #Networking #DIYTech #Teknologi #TechNews #OpenSource #SelfHosted #IndonesiaTech #TechIndonesia #KomunitasTech #android #web-server #termux #self-hosted #diy

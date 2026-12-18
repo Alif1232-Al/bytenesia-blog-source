@@ -1,0 +1,64 @@
+---
+import { t, type Lang } from '../lib/i18n';
+const { lang = 'id' } = Astro.props as { lang?: Lang };
+---
+
+<div id="giscus-container" class="mt-12 pt-8 border-t border-gray-200 dark:border-[#39FF14]/10" data-lang={lang}>
+  <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+    <svg class="w-5 h-5 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+    {t(lang, 'discussion')}
+  </h2>
+  <div class="giscus rounded-2xl overflow-hidden"></div>
+</div>
+
+<script is:inline>
+  const GISCUS_CONFIG = {
+    repo: 'Alif1232-Al/bytenesia-blog',
+    repoId: 'R_kgDOUEEDXw',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOUEEDX84DELM9',
+  };
+
+  function getGiscusTheme() {
+    const theme = localStorage.getItem('theme');
+    return theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function loadGiscus() {
+    const container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    const existingScript = document.querySelector('script.giscus-frame');
+    if (existingScript) existingScript.remove();
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.setAttribute('data-repo', GISCUS_CONFIG.repo);
+    script.setAttribute('data-repo-id', GISCUS_CONFIG.repoId);
+    script.setAttribute('data-category', GISCUS_CONFIG.category);
+    script.setAttribute('data-category-id', GISCUS_CONFIG.categoryId);
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', getGiscusTheme());
+    script.setAttribute('data-lang', container.getAttribute('data-lang') || 'id');
+    script.setAttribute('crossorigin', 'anonymous');
+    script.async = true;
+
+    container.appendChild(script);
+  }
+
+  loadGiscus();
+
+  const observer = new MutationObserver(() => {
+    const iframe = document.querySelector('iframe.giscus-frame');
+    if (iframe) {
+      iframe.contentWindow.postMessage({
+        giscus: { setConfig: { theme: getGiscusTheme() } }
+      }, 'https://giscus.app');
+    }
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+</script>

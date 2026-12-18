@@ -1,0 +1,16 @@
+---
+import SeriesPage from '../../components/SeriesPage.astro';
+import { SERIES } from '../../lib/series';
+
+export async function getStaticPaths() {
+  return SERIES.map((series) => ({
+    params: { series: series.slug },
+    props: { series },
+  }));
+}
+
+const { series } = Astro.props;
+const allPosts = await Astro.glob('../../content/blog/*.md');
+---
+
+<SeriesPage series={series} posts={allPosts} lang="id" />

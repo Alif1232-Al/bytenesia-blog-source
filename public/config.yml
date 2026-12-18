@@ -1,0 +1,45 @@
+backend:
+  name: test-repo
+  branch: main
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "blog"
+    label: "Blog Posts"
+    folder: "src/content/blog"
+    create: true
+    slug: "{{slug}}"
+    path: "{{title}}"
+    preview_path: "blog/{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string", pattern: [".{10,}", "Judul minimal 10 karakter"] }
+      - { label: "Description", name: "description", widget: "text", pattern: [".{20,}", "Deskripsi minimal 20 karakter"] }
+      - { label: "Publish Date", name: "date", widget: "datetime", format: "YYYY-MM-DD", date_format: "YYYY-MM-DD" }
+      - label: "Category"
+        name: "category"
+        widget: "select"
+        options:
+          - { label: "Tech Tips", value: "Tech Tips" }
+          - { label: "Homelab", value: "Homelab" }
+          - { label: "Security", value: "Security" }
+          - { label: "Networking", value: "Networking" }
+          - { label: "Lifestyle", value: "Lifestyle" }
+          - { label: "AI", value: "AI" }
+      - { label: "Tags", name: "tags", widget: "list", allow_add: true }
+      - { label: "Featured Image", name: "image", widget: "string", required: false }
+      - { label: "Author", name: "author", widget: "string", default: "Alif Afriza" }
+      - { label: "Body", name: "body", widget: "markdown" }
+
+  - name: "settings"
+    label: "Pengaturan Situs"
+    files:
+      - name: "social"
+        label: "Social Media"
+        file: "src/site.config.ts"
+        fields:
+          - { label: "GitHub URL", name: "github", widget: "string" }
+          - { label: "Instagram URL", name: "instagram", widget: "string" }
+          - { label: "WhatsApp Number (628xxx)", name: "whatsapp", widget: "string" }
+          - { label: "Email", name: "email", widget: "string" }

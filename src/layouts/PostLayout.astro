@@ -1,0 +1,616 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Giscus from '../components/Giscus.astro';
+import ContributorBanner from '../components/ContributorBanner.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { siteConfig } from '../site.config';
+import { t, prefix, localeOf, type Lang } from '../lib/i18n';
+import { unsplashSrcset } from '../lib/images';
+
+export interface Props {
+  title: string; description?: string; pubDate: Date; updatedDate?: Date;
+  category?: string; tags?: string[]; image?: string; author?: string;
+  content?: string; headings?: { depth: number; slug: string; text: string }[];
+  relatedPosts?: { title: string; slug: string; description: string; category?: string }[];
+  seriesNav?: {
+    title: string;
+    url: string;
+    currentOrder?: number;
+    total: number;
+    prev: { slug: string; title: string } | null;
+    next: { slug: string; title: string } | null;
+  } | null;
+  lang?: Lang;
+}
+
+const { title, description, pubDate, updatedDate, category, tags = [], image, author = siteConfig.author, content = '', headings = [], relatedPosts = [], seriesNav = null, lang = 'id' } = Astro.props;
+const loc = localeOf(lang);
+const formattedDate = new Date(pubDate).toLocaleDateString(loc, { year: 'numeric', month: 'long', day: 'numeric' });
+const updatedFormatted = updatedDate ? new Date(updatedDate).toLocaleDateString(loc, { year: 'numeric', month: 'long', day: 'numeric' }) : null;
+const pageUrl = new URL(Astro.url.pathname, siteConfig.url).href;
+const shareText = encodeURIComponent(`${title} - ${siteConfig.name}`);
+const encodedUrl = encodeURIComponent(pageUrl);
+
+const wordCount = content.replace(/<[^>]*>/g, '').replace(/[#*_~`>]/g, '').split(/\s+/).filter(Boolean).length;
+const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const crumbs = [
+  { name: siteConfig.name, url: prefix(lang, '/') },
+  { name: t(lang, 'blog'), url: prefix(lang, '/blog') },
+  ...(seriesNav ? [{ name: seriesNav.title, url: seriesNav.url }] : []),
+  { name: title, url: pageUrl },
+];
+---
+
+<BaseLayout title={title} description={description} image={image} type="article" lang={lang} hasAlternate>
+  <!-- JSON-LD Structured Data for Google Rich Snippets -->
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": title,
+    "description": description,
+    "image": image?.startsWith('http') ? image : new URL(image || '/og-default.png', siteConfig.url).href,
+    "datePublished": new Date(pubDate).toISOString(),
+    "dateModified": updatedDate ? new Date(updatedDate).toISOString() : new Date(pubDate).toISOString(),
+    "author": {
+      "@type": "Person",
+      "name": author,
+      "url": `${siteConfig.url}/about`
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "ByteNesia",
+      "url": siteConfig.url,
+      "logo": {
+        "@type": "ImageObject",
+        "url": `${siteConfig.url}/favicon.svg`
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": pageUrl
+    },
+    "wordCount": wordCount,
+    "articleSection": category || undefined,
+    "keywords": tags.join(", ") || undefined
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": crumbs.map((crumb, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "name": crumb.name,
+      "item": crumb.url
+    }))
+  })} />
+  <Fragment slot="header"><Header lang={lang} /></Fragment>
+
+  <!-- Reading Progress Bar -->
+  <div id="progress-bar" class="fixed top-0 left-0 h-1 bg-[#39FF14] z-[100] transition-all duration-150" style="width: 0%"></div>
+
+  <article class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12" data-pagefind-body data-pagefind-filter={`lang:${lang}`}>
+    <nav aria-label={t(lang, 'breadcrumb')} class="mb-6">
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
+        {crumbs.map((crumb, i) => {
+          const isLast = i === crumbs.length - 1;
+          return (
+          <li class="flex items-center gap-2 min-w-0">
+            {i > 0 && <svg class="w-3 h-3 shrink-0 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>}
+            {isLast
+              ? <span aria-current="page" class="truncate">{crumb.name}</span>
+              : <a href={crumb.url} class="hover:text-[#1A8A0A] dark:hover:text-[#39FF14] hover:underline">{crumb.name}</a>}
+          </li>
+          );
+        })}
+      </ol>
+    </nav>
+
+    <a href={seriesNav ? seriesNav.url : prefix(lang, '/blog')} class="inline-flex items-center gap-2 text-[#1A8A0A] dark:text-[#39FF14] hover:underline mb-8 group">
+      <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      {seriesNav ? t(lang, 'back-to-series', { title: seriesNav.title }) : t(lang, 'back-to-blog')}
+    </a>
+
+    <AdSlot slot="aboveFold" lang={lang} minHeight="100px" class="mt-0 mb-8" />
+
+    <header class="mb-10 relative overflow-visible">
+      <div class="relative">
+        <div class="absolute top-0 right-0" id="share-dropdown-container">
+          <button id="share-toggle-btn" class="min-w-[44px] min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#161B22] hover:bg-gray-200 dark:hover:bg-[#21262D] border border-gray-200 dark:border-[#39FF14]/20 transition-all text-sm font-medium text-gray-700 dark:text-gray-300" title={t(lang, 'share')} aria-label={t(lang, 'share')} aria-expanded="false" aria-controls="share-dropdown">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            <span class="hidden sm:inline">{t(lang, 'share')}</span>
+            <svg class="w-4 h-4 transition-transform" id="share-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <div id="share-dropdown" class="hidden absolute right-0 top-full mt-2 w-56 bg-white dark:bg-[#161B22] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#39FF14]/20 z-50 overflow-hidden max-h-[70vh] overflow-y-auto">
+            <div class="p-2">
+              <a href={`https://wa.me/?text=${shareText}%20${encodedUrl}`} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#21262D] transition-colors text-sm min-h-[44px]">
+                <svg class="w-5 h-5 text-[#25D366]" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                <span class="text-gray-700 dark:text-gray-300">WhatsApp</span>
+              </a>
+              <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${encodedUrl}`} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#21262D] transition-colors text-sm min-h-[44px]">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                <span class="text-gray-700 dark:text-gray-300">Twitter / X</span>
+              </a>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#21262D] transition-colors text-sm min-h-[44px]">
+                <svg class="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                <span class="text-gray-700 dark:text-gray-300">Facebook</span>
+              </a>
+              <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#21262D] transition-colors text-sm min-h-[44px]">
+                <svg class="w-5 h-5 text-[#0A66C2]" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <span class="text-gray-700 dark:text-gray-300">LinkedIn</span>
+              </a>
+              <button id="dropdown-copy-btn" data-url={pageUrl} data-copied={t(lang, 'copied')} data-copy={t(lang, 'copy-link')} class="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-[#21262D] transition-colors text-sm min-h-[44px]">
+                <svg class="w-5 h-5 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span class="dropdown-copy-text text-gray-700 dark:text-gray-300">{t(lang, 'copy-link')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {category && (
+          <a href={lang === 'en' ? `${prefix(lang, '/blog')}` : `/tags/${category.toLowerCase().replace(/\s+/g, '-')}`} class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#1A8A0A] dark:text-[#39FF14] bg-[#39FF14]/10 rounded-full mb-4 border border-[#39FF14]/20 hover:bg-[#39FF14]/20 transition-colors">{category}</a>
+        )}
+        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] font-extrabold leading-[1.15] tracking-tight mb-4 text-gray-900 dark:text-white pr-0 sm:pr-28">{title}</h1>
+        {description && <p class="text-lg sm:text-xl text-gray-500 dark:text-gray-400 mb-6 max-w-3xl">{description}</p>}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#39FF14] to-[#1A8A0A] flex items-center justify-center text-[#0D1117] text-sm font-bold shadow-lg">
+            {author.charAt(0)}
+          </div>
+          <div>
+            <span class="font-semibold text-gray-900 dark:text-white block leading-tight">{author}</span>
+            <span class="text-xs text-gray-500 dark:text-gray-400">{t(lang, 'author')}</span>
+          </div>
+        </div>
+        <span class="text-gray-300 dark:text-gray-600">&middot;</span>
+        <time datetime={pubDate.toISOString()} class="text-gray-500 dark:text-gray-400">{formattedDate}</time>
+        <span class="text-gray-300 dark:text-gray-600">&middot;</span>
+        <span class="text-gray-500 dark:text-gray-400">{t(lang, 'min-read', { n: readingTime })}</span>
+        {updatedFormatted && (
+          <>
+            <span class="text-gray-300 dark:text-gray-600">&middot;</span>
+            <span class="text-xs text-gray-600 dark:text-gray-400">{t(lang, 'updated', { date: updatedFormatted })}</span>
+          </>
+        )}
+      </div>
+    </header>
+
+    {image && (
+      <div class="mb-10 rounded-2xl overflow-hidden shadow-lg border border-gray-200 dark:border-[#39FF14]/10">
+        <img
+          src={image}
+          srcset={unsplashSrcset(image, [480, 800, 1200, 1600])}
+          sizes="(max-width: 1024px) 100vw, 1024px"
+          alt={title}
+          class="w-full h-auto object-cover aspect-[2/1] object-center"
+          width="800"
+          height="400"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    )}
+
+    <!-- TOC Mobile: Collapsible -->
+    {tocHeadings.length > 0 && (
+      <div class="lg:hidden mb-6">
+        <button id="toc-toggle-mobile" class="flex items-center gap-2 text-[#1A8A0A] dark:text-[#39FF14] text-sm font-semibold p-3 bg-gray-50 dark:bg-[#161B22] rounded-xl border border-gray-200 dark:border-[#39FF14]/10 w-full min-h-[44px]" aria-expanded="false" aria-controls="toc-mobile">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          {t(lang, 'toc')}
+          <svg id="toc-chevron-mobile" class="w-4 h-4 transition-transform ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="toc-mobile" class="hidden mt-2 p-4 bg-gray-50 dark:bg-[#161B22] rounded-xl border border-gray-200 dark:border-[#39FF14]/10">
+          <ul class="space-y-1">
+            {tocHeadings.map((h) => (
+              <li class:list={[h.depth === 3 && 'ml-4']}>
+                <a href={`#${h.slug}`} class="toc-link-mobile text-sm text-gray-500 dark:text-gray-400 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] transition-colors leading-relaxed block py-1.5 min-h-[44px] border-l-2 border-transparent hover:border-[#39FF14] pl-3" data-slug={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )}
+
+    <!-- TOC Desktop: Sticky sidebar -->
+    <div class="lg:flex lg:gap-8">
+      {tocHeadings.length > 0 && (
+        <nav id="toc-desktop" class="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-28 lg:self-start max-h-[calc(100vh-8rem)] overflow-y-auto transition-all duration-300 bg-white/90 dark:bg-[#0D1117]/90 backdrop-blur-md rounded-xl p-4 border border-gray-200 dark:border-[#39FF14]/10 z-40 shadow-lg">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-[#1A8A0A] dark:text-[#39FF14] mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            {t(lang, 'toc')}
+          </h2>
+          <ul class="space-y-1">
+            {tocHeadings.map((h) => (
+              <li class:list={[h.depth === 3 && 'ml-4']}>
+                <a href={`#${h.slug}`} class="toc-link text-sm text-gray-500 dark:text-gray-400 hover:text-[#1A8A0A] dark:hover:text-[#39FF14] transition-colors leading-relaxed block py-1.5 min-h-[44px] border-l-2 border-transparent hover:border-[#39FF14] pl-3" data-slug={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+    <div class="flex-1 min-w-0">
+
+    <div class="prose prose-lg dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-[#1A8A0A] dark:prose-a:text-[#39FF14] prose-code:bg-gray-100 dark:prose-code:bg-[#161B22] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none max-w-none">
+      <slot />
+    </div>
+
+    <AdSlot slot="belowArticle" lang={lang} />
+
+    <!-- Code Copy Button Styles -->
+    <style is:inline>
+      .code-block {
+        position: relative;
+      }
+      .code-block pre {
+        overflow-x: auto;
+        padding-top: 2.5rem;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #6B7280;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        opacity: 0;
+        z-index: 10;
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+      }
+      @media (hover: none) and (pointer: coarse) {
+        .copy-btn {
+          opacity: 1;
+        }
+      }
+      .code-block:hover .copy-btn {
+        opacity: 1;
+      }
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #39FF14;
+        border-color: rgba(57, 255, 20, 0.3);
+      }
+      .copy-btn.copied {
+        color: #39FF14;
+        border-color: rgba(57, 255, 20, 0.5);
+      }
+      html.dark .copy-btn {
+        color: #9CA3AF;
+        background: rgba(0, 0, 0, 0.3);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+      html.dark .copy-btn:hover {
+        background: rgba(57, 255, 20, 0.1);
+        color: #39FF14;
+        border-color: rgba(57, 255, 20, 0.3);
+      }
+    </style>
+
+    <!-- Code Copy Button Script -->
+    <script define:vars={{ copyLabel: t(lang, 'copy-code'), copiedLabel: t(lang, 'copied') }}>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('pre').forEach((pre) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block';
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(pre);
+
+          const btn = document.createElement('button');
+          btn.className = 'copy-btn';
+          btn.type = 'button';
+          btn.setAttribute('aria-label', copyLabel);
+          btn.innerHTML = `
+            <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <svg class="w-4 h-4 check-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span class="btn-text">${copyLabel}</span>
+          `;
+          wrapper.appendChild(btn);
+
+          const text = btn.querySelector('.btn-text');
+          btn.addEventListener('click', async () => {
+            const code = pre.querySelector('code')?.textContent || pre.textContent;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.classList.add('copied');
+              btn.querySelector('.copy-icon').classList.add('hidden');
+              btn.querySelector('.check-icon').classList.remove('hidden');
+              if (text) text.textContent = copiedLabel;
+              setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.querySelector('.copy-icon').classList.remove('hidden');
+                btn.querySelector('.check-icon').classList.add('hidden');
+                if (text) text.textContent = copyLabel;
+              }, 2000);
+            } catch (e) {
+              console.error('Copy failed:', e);
+            }
+          });
+        });
+      });
+    </script>
+
+    <div class="mt-12 pt-8 border-t border-gray-200 dark:border-[#39FF14]/10">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <div>
+          <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">{t(lang, 'share-article')}</p>
+          <div class="flex flex-wrap gap-2">
+            <a href={`https://wa.me/?text=${shareText}%20${encodedUrl}`} target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 border border-[#25D366]/20 transition-all text-sm font-medium">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              WhatsApp
+            </a>
+            <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${encodedUrl}`} target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 text-gray-700 dark:text-gray-300 hover:bg-black/10 dark:hover:bg-white/10 border border-gray-200 dark:border-gray-700 transition-all text-sm font-medium">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              Twitter
+            </a>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`} target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1877F2]/10 text-[#1877F2] hover:bg-[#1877F2]/20 border border-[#1877F2]/20 transition-all text-sm font-medium">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              Facebook
+            </a>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`} target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2]/20 border border-[#0A66C2]/20 transition-all text-sm font-medium">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+            <button id="copy-link-btn" data-url={pageUrl} data-copied={t(lang, 'copied')} data-copy={t(lang, 'copy-link')}
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#39FF14]/10 text-[#1A8A0A] dark:text-[#39FF14] hover:bg-[#39FF14]/20 border border-[#39FF14]/20 transition-all text-sm font-medium">
+              <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <svg class="w-4 h-4 check-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <span class="copy-text">{t(lang, 'copy-link')}</span>
+            </button>
+          </div>
+        </div>
+
+        {tags.length > 0 && (
+          <div class="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <a href={lang === 'en' ? `${prefix(lang, '/blog')}` : `/tags/${tag.toLowerCase().replace(/\s+/g, '-')}`} class="px-3 py-1.5 text-sm font-medium text-[#1A8A0A] dark:text-[#39FF14]/70 bg-[#39FF14]/10 rounded-full border border-[#39FF14]/10 hover:bg-[#39FF14]/20 transition-colors">#{tag}</a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+    </div><!-- close flex-1 min-w-0 -->
+    </div><!-- close lg:flex lg:gap-8 -->
+
+    {seriesNav && (
+      <div class="mt-10 pt-6 border-t border-gray-200 dark:border-[#39FF14]/10">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <a href={seriesNav.url} class="text-sm font-semibold text-[#1A8A0A] dark:text-[#39FF14] hover:underline inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+            {seriesNav.title}
+          </a>
+          {seriesNav.currentOrder && (
+            <span class="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-[#161B22] border border-gray-200 dark:border-[#39FF14]/10 px-3 py-1 rounded-full">{t(lang, 'part-of', { n: seriesNav.currentOrder, total: seriesNav.total })}</span>
+          )}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+          {seriesNav.prev ? (
+            <a href={`${prefix(lang, '/blog')}/${seriesNav.prev.slug}`} class="group p-4 bg-gray-50 dark:bg-[#161B22] rounded-xl border border-gray-200 dark:border-[#39FF14]/10 hover:border-[#39FF14]/30 transition-all">
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                {t(lang, 'prev')}
+              </span>
+              <span class="block font-semibold text-gray-900 dark:text-white mt-1 group-hover:text-[#1A8A0A] dark:group-hover:text-[#39FF14] transition-colors line-clamp-2">{seriesNav.prev.title}</span>
+            </a>
+          ) : (
+            <span class="hidden sm:block"></span>
+          )}
+          {seriesNav.next ? (
+            <a href={`${prefix(lang, '/blog')}/${seriesNav.next.slug}`} class="group p-4 bg-gray-50 dark:bg-[#161B22] rounded-xl border border-gray-200 dark:border-[#39FF14]/10 hover:border-[#39FF14]/30 transition-all text-right">
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400 inline-flex items-center gap-1">
+                {t(lang, 'next')}
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </span>
+              <span class="block font-semibold text-gray-900 dark:text-white mt-1 group-hover:text-[#1A8A0A] dark:group-hover:text-[#39FF14] transition-colors line-clamp-2">{seriesNav.next.title}</span>
+            </a>
+          ) : (
+            <span class="hidden sm:block"></span>
+          )}
+        </div>
+      </div>
+    )}
+
+    {relatedPosts.length > 0 && (
+      <div class="mt-12 pt-8 border-t border-gray-200 dark:border-[#39FF14]/10">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+          <svg class="w-5 h-5 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          {t(lang, 'related')}
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {relatedPosts.map((post) => (
+            <a href={`${prefix(lang, '/blog')}/${post.slug}`} class="block p-4 bg-gray-50 dark:bg-[#161B22] rounded-xl border border-gray-200 dark:border-[#39FF14]/10 hover:border-[#39FF14]/30 transition-all group">
+              {post.category && (
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#1A8A0A] dark:text-[#39FF14]">{post.category}</span>
+              )}
+              <h3 class="font-semibold text-gray-900 dark:text-white mt-1 group-hover:text-[#1A8A0A] dark:group-hover:text-[#39FF14] transition-colors line-clamp-2 text-sm">{post.title}</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{post.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <aside class="mt-12 p-6 bg-gray-50 dark:bg-[#161B22] rounded-2xl border border-gray-200 dark:border-[#39FF14]/10">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-[#1A8A0A] dark:text-[#39FF14] mb-4">
+        {t(lang, 'written-by')}
+      </h2>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="w-16 h-16 shrink-0 rounded-full bg-gradient-to-br from-[#39FF14] to-[#1A8A0A] flex items-center justify-center text-[#0D1117] text-2xl font-bold" aria-hidden="true">
+          {author.charAt(0)}
+        </div>
+        <div class="min-w-0">
+          <p class="font-bold text-gray-900 dark:text-white text-lg">{author}</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{t(lang, 'author-bio')}</p>
+          <a href={prefix(lang, '/about')} class="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-[#1A8A0A] dark:text-[#39FF14] hover:underline min-h-[44px]">
+            {t(lang, 'about-author')}
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <ContributorBanner lang={lang} />
+    <Giscus lang={lang} />
+  </article>
+
+  <script is:inline>
+    // Reading Progress Bar
+    const progressBar = document.getElementById('progress-bar');
+    const article = document.querySelector('article');
+    if (progressBar && article) {
+      const updateProgress = () => {
+        const articleTop = article.offsetTop;
+        const articleHeight = article.offsetHeight;
+        const scrolled = window.scrollY - articleTop;
+        const progress = Math.min(Math.max((scrolled / (articleHeight - window.innerHeight)) * 100, 0), 100);
+        progressBar.style.width = `${progress}%`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+    }
+
+    // Mobile TOC Toggle
+    const tocToggleMobile = document.getElementById('toc-toggle-mobile');
+    const tocMobile = document.getElementById('toc-mobile');
+    const tocChevronMobile = document.getElementById('toc-chevron-mobile');
+    if (tocToggleMobile && tocMobile) {
+      tocToggleMobile.addEventListener('click', () => {
+        const isHidden = tocMobile.classList.contains('hidden');
+        tocMobile.classList.toggle('hidden');
+        tocToggleMobile.setAttribute('aria-expanded', String(isHidden));
+        if (tocChevronMobile) tocChevronMobile.classList.toggle('rotate-180');
+      });
+    }
+
+    // TOC Active State Highlighting
+    const tocLinks = document.querySelectorAll('.toc-link, .toc-link-mobile');
+    const headingElements = Array.from(tocLinks).map(link => {
+      const slug = link.getAttribute('data-slug');
+      return document.getElementById(slug);
+    }).filter(Boolean);
+
+    const tocDesktop = document.getElementById('toc-desktop');
+
+    const updateActiveToc = () => {
+      let currentSlug = '';
+      headingElements.forEach((heading, i) => {
+        if (heading.getBoundingClientRect().top <= 100) {
+          currentSlug = tocLinks[i].getAttribute('data-slug');
+        }
+      });
+      tocLinks.forEach(link => {
+        const isActive = link.getAttribute('data-slug') === currentSlug;
+        link.classList.toggle('text-[#1A8A0A]', isActive);
+        link.classList.toggle('dark:text-[#39FF14]', isActive);
+        link.classList.toggle('border-[#39FF14]', isActive);
+        link.classList.toggle('text-gray-500', !isActive);
+        link.classList.toggle('dark:text-gray-400', !isActive);
+        link.classList.toggle('border-transparent', !isActive);
+      });
+    };
+    window.addEventListener('scroll', updateActiveToc, { passive: true });
+    updateActiveToc();
+
+    // Share Dropdown
+    const shareContainer = document.getElementById('share-dropdown-container');
+    const shareToggle = document.getElementById('share-toggle-btn');
+    const shareDropdown = document.getElementById('share-dropdown');
+    const shareChevron = document.getElementById('share-chevron');
+
+    if (shareToggle && shareDropdown) {
+      shareToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = shareDropdown.classList.contains('hidden');
+        shareDropdown.classList.toggle('hidden', !isHidden);
+        shareChevron.style.transform = isHidden ? 'rotate(180deg)' : '';
+        shareToggle.setAttribute('aria-expanded', String(isHidden));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!shareContainer.contains(e.target)) {
+          shareDropdown.classList.add('hidden');
+          shareChevron.style.transform = '';
+          shareToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      shareDropdown.querySelectorAll('a, button').forEach((el) => {
+        el.addEventListener('click', () => {
+          shareDropdown.classList.add('hidden');
+          shareChevron.style.transform = '';
+          shareToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !shareDropdown.classList.contains('hidden')) {
+          shareDropdown.classList.add('hidden');
+          shareChevron.style.transform = '';
+          shareToggle.setAttribute('aria-expanded', 'false');
+          shareToggle.focus();
+        }
+      });
+    }
+
+    document.getElementById('dropdown-copy-btn')?.addEventListener('click', async function() {
+      const url = this.dataset.url;
+      const copied = this.dataset.copied;
+      const copy = this.dataset.copy;
+      const textEl = this.querySelector('.dropdown-copy-text');
+      try {
+        await navigator.clipboard.writeText(url);
+        if (textEl) textEl.textContent = copied;
+        setTimeout(() => { if (textEl) textEl.textContent = copy; }, 2000);
+      } catch(e) { console.error('Copy failed:', e); }
+    });
+
+    document.getElementById('copy-link-btn')?.addEventListener('click', async function() {
+      const url = this.dataset.url;
+      const copied = this.dataset.copied;
+      const copy = this.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(url);
+        this.querySelector('.copy-icon').classList.add('hidden');
+        this.querySelector('.check-icon').classList.remove('hidden');
+        this.querySelector('.copy-text').textContent = copied;
+        setTimeout(() => {
+          this.querySelector('.copy-icon').classList.remove('hidden');
+          this.querySelector('.check-icon').classList.add('hidden');
+          this.querySelector('.copy-text').textContent = copy;
+        }, 2000);
+      } catch(e) { console.error('Copy failed:', e); }
+    });
+  </script>
+
+  <Fragment slot="footer"><Footer lang={lang} /></Fragment>
+</BaseLayout>

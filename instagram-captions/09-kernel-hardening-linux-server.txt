@@ -1,0 +1,8 @@
+Kernel Hardening Linux: Cara Membuat Server Kamu Benar-benar Aman
+
+Panduan lengkap hardening kernel Linux untuk keamanan server. Sysctl, AppArmor, SELinux, SSH hardening, dan firewall configuration.
+
+Baca lengkap di bio link!
+bytenesia.afrizalab.my.id/blog
+
+#CyberSecurity #KeamananSiber #InfoSec #Hacking #EthicalHacking #SecurityTips #PrivacyProtection #Teknologi #Digital #TechNews #OpenSource #IndonesiaTech #TechIndonesia #KomunitasTech #security #browser #privacy #tips #linux #kernel

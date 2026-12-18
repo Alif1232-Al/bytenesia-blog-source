@@ -1,0 +1,8 @@
+Android Bekas Jadi Web Server: Tutorial Lengkap dari Nol
+
+Memanfaatkan HP Android bekas sebagai web server rumahan. Dari Termux, Nginx, hingga hosting website di genggaman tangan.
+
+Baca lengkap di bio link!
+bytenesia.afrizalab.my.id/blog
+
+#Homelab #SelfHosted #HomeServer #NAS #Docker #Linux #Networking #DIYTech #Teknologi #TechNews #OpenSource #SelfHosted #IndonesiaTech #TechIndonesia #KomunitasTech #android #web-server #termux #self-hosted #diy

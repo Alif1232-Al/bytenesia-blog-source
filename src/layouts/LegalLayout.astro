@@ -1,0 +1,45 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { prefix, type Lang } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  updated: string;
+  lang?: Lang;
+}
+
+const { title, description, updated, lang = 'id' } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} lang={lang}>
+  <Fragment slot="header">
+    <Header lang={lang} />
+  </Fragment>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="mb-12">
+      <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 text-gray-900 dark:text-white">{title}</h1>
+      <p class="text-gray-600 dark:text-gray-400">
+        {lang === 'en' ? 'Last updated' : 'Terakhir diperbarui'}: {updated}
+      </p>
+    </div>
+
+    <div class="bg-white dark:bg-[#161B22] rounded-2xl border border-gray-200 dark:border-[#39FF14]/10 p-8 sm:p-10 space-y-8">
+      <slot />
+    </div>
+
+    <p class="mt-8 text-sm text-gray-600 dark:text-gray-400">
+      {lang === 'en' ? 'Questions about this page? ' : 'Ada pertanyaan soal halaman ini? '}
+      <a href={prefix(lang, '/contact')} class="text-[#1A8A0A] dark:text-[#39FF14] hover:underline">
+        {lang === 'en' ? 'Get in touch' : 'Hubungi kami'}
+      </a>
+    </p>
+  </div>
+
+  <Fragment slot="footer">
+    <Footer lang={lang} />
+  </Fragment>
+</BaseLayout>

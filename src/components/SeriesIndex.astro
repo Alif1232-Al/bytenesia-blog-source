@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { isPublished, getSlug } from '../lib/posts';
+import { SERIES, seriesHref } from '../lib/series';
+import { prefix, type Lang } from '../lib/i18n';
+
+export interface Props {
+  posts: any[];
+  lang?: Lang;
+}
+
+const { posts, lang = 'id' } = Astro.props;
+const isEn = lang === 'en';
+const t = (id: string, en: string) => (isEn ? en : id);
+
+const withCounts = SERIES.map((series) => {
+  const bySlug = new Map(posts.map((p) => [getSlug(p), p]));
+  const parts = series.parts
+    .map((p) => bySlug.get(p.slug))
+    .filter((p) => p && isPublished(p))
+    .map((p) => p!);
+  return { series, parts, published: parts.length, href: seriesHref(series, lang) };
+});
+
+const totalParts = withCounts.reduce((sum, s) => sum + s.published, 0);
+---
+
+<BaseLayout
+  title={t('Series Kurikulum', 'Curriculum Series')}
+  description={t(
+    'Kumpulan kurikulum belajar bertahap ByteNesia, dari jaringan, keamanan, SSH, AI, sampai homelab. Tulis berurutan dari part pertama.',
+    'Step-by-step ByteNesia curricula covering networking, security, SSH, AI, and homelab. Each one is written in order from part one.'
+  )}
+  type="website"
+  lang={lang}
+  hasAlternate
+>
+  <Fragment slot="header"><Header lang={lang} /></Fragment>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <header class="max-w-2xl">
+      <p class="font-mono text-sm text-[#1A8A0A] dark:text-[#39FF14] mb-3">{prefix(lang, '/series')}</p>
+      <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 text-gray-900 dark:text-white">
+        {t('Series Kurikulum', 'Curriculum Series')}
+      </h1>
+      <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+        {t(
+          'Setiap seri ditulis berurutan dari nol, jadi tidak ada artikel yang menggantung di tengah. Mulai dari part pertama, lanjut naik.',
+          'Every series is written in order from the ground up, so no article leaves you stranded halfway. Start at part one and work upward.'
+        )}
+      </p>
+      <p class="mt-5 font-mono text-sm text-gray-500 dark:text-gray-400">
+        {SERIES.length} {t('seri', 'series')} / {totalParts} {t('bagian terbit', 'parts published')}
+      </p>
+    </header>
+
+    <AdSlot slot="aboveFold" lang={lang} minHeight="100px" class="mt-0 mb-8" />
+
+    <div class="mt-12 space-y-6">
+      {withCounts.map(({ series, parts, published, href }) => {
+        const title = isEn ? series.titleEn : series.title;
+        const description = isEn ? series.descriptionEn : series.description;
+        const progress = Math.min(100, Math.round((published / series.totalParts) * 100));
+        const complete = published >= series.totalParts;
+        return (
+          <article class="rounded-2xl border border-gray-200 dark:border-[#39FF14]/20 p-6 sm:p-7 transition-colors hover:border-[#39FF14]/50">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+                <a href={href} class="transition-colors hover:text-[#1A8A0A] dark:hover:text-[#39FF14]">{title}</a>
+              </h2>
+              <span class={`shrink-0 font-mono text-xs px-3 py-1 rounded-full ${complete ? 'bg-[#39FF14]/15 text-[#1A8A0A] dark:text-[#39FF14]' : 'bg-gray-100 text-gray-600 dark:bg-[#161B22] dark:text-gray-300'}`}>
+                {published}/{series.totalParts} {t('bagian', 'parts')}
+              </span>
+            </div>
+
+            <p class="mt-3 text-gray-600 dark:text-gray-400 leading-relaxed">{description}</p>
+
+            <div class="mt-4 h-1.5 w-full max-w-sm rounded-full bg-gray-200 dark:bg-[#161B22] overflow-hidden">
+              <div class="h-full rounded-full bg-[#1A8A0A] dark:bg-[#39FF14]" style={`width:${progress}%`}></div>
+            </div>
+
+            {parts.length > 0 && (
+              <ol class="mt-5 flex flex-wrap gap-x-2 gap-y-2">
+                {parts.map((p, i) => (
+                  <li>
+                    <a
+                      href={prefix(lang, `/blog/${getSlug(p)}`)}
+                      class="inline-flex items-center gap-2 min-h-[36px] px-3 py-1.5 rounded-lg border border-gray-200 dark:border-[#39FF14]/20 text-sm text-gray-600 dark:text-gray-300 transition-colors hover:border-[#1A8A0A] dark:hover:border-[#39FF14] hover:text-[#1A8A0A] dark:hover:text-[#39FF14]"
+                    >
+                      <span class="font-mono text-xs text-gray-400 dark:text-gray-500">{String(i + 1).padStart(2, '0')}</span>
+                      {p.frontmatter.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            <a href={href} class="mt-6 inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[#1A8A0A] dark:text-[#39FF14] hover:underline">
+              {t('Lihat kurikulum lengkap', 'View the full curriculum')}
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+
+  <Fragment slot="footer"><Footer lang={lang} /></Fragment>
+</BaseLayout>

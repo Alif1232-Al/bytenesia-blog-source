@@ -1,0 +1,7 @@
+---
+import SeriesIndex from '../../../components/SeriesIndex.astro';
+
+const allPosts = await Astro.glob('../../../content/blog-en/*.md');
+---
+
+<SeriesIndex posts={allPosts} lang="en" />

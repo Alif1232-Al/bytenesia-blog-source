@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Admin" description="ByteNesia CMS Admin" noindex>
+  <div id="nc-root"></div>
+  <script is:inline src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+  <script is:inline>
+    CMS.registerPreviewTemplate("blog", ({ entry, widgetFor }) => {
+      return `<div style="max-width:700px;margin:2rem auto;font-family:system-ui,sans-serif;">
+        <h1 style="font-size:1.8rem;margin-bottom:0.5rem;">${entry.getIn(["data", "title"])}</h1>
+        <p style="color:#666;margin-bottom:1.5rem;">${entry.getIn(["data", "description"])}</p>
+        <div class="prose">${widgetFor("body")}</div>
+      </div>`;
+    });
+  </script>
+</BaseLayout>

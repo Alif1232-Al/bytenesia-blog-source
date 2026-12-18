@@ -1,0 +1,53 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+
+const updated = '29 September 2026';
+---
+
+<LegalLayout
+  title="Kebijakan Cookie"
+  description="Kebijakan cookie ByteNesia: cookie apa yang dipakai, untuk apa, dan bagaimana cara menonaktifkannya."
+  updated={updated}
+>
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">1. Ringkasan singkat</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      ByteNesia sendiri tidak memasang cookie untuk melacak kamu. Cookie dan penyimpanan lokal yang muncul di perambanmu datang dari dua sumber: penyimpanan lokal milik situs ini untuk pengaturan tema, dan pihak ketiga, terutama cookie iklan serta analitik.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">2. Penyimpanan lokal milik ByteNesia</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      Satu nilai saja, dengan kunci <code class="font-mono text-sm">theme</code>, berisi pilihan tema terang atau gelap. Nilai ini tidak pernah dikirim ke server kami. Kalau kamu ingin menghapusnya, hapus data situs lewat pengaturan peramban.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">3. Cookie pihak ketiga</h2>
+    <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span><strong class="text-gray-900 dark:text-white">Google AdSense</strong> {' - '} cookie yang mencatat penempatan iklan, jumlah tayangan, dan klik.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span><strong class="text-gray-900 dark:text-white">Google Analytics 4</strong> {' - '} cookie yang menyatukan kunjungan antar sesi.</span>
+      </li>
+      <li class="flex items-start gap-2">
+        <span class="text-[#1A8A0A] dark:text-[#39FF14] mt-1" aria-hidden="true">&#9656;</span>
+        <span><strong class="text-gray-900 dark:text-white">Cloudflare</strong> {' - '} cookie keamanan yang menjaga halaman tetap dapat diakses.</span>
+      </li>
+    </ul>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed mt-3">
+      Kami tidak menulis dan tidak membaca isi cookie pihak ketiga tersebut.
+    </p>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold text-[#1A8A0A] dark:text-[#39FF14] mb-3">4. Menonaktifkan cookie</h2>
+    <p class="text-gray-700 dark:text-gray-300 leading-relaxed">
+      Semua peramban modern bisa memblokir cookie. Memblokir cookie iklan tidak membuat halaman rusak, tapi iklan yang muncul jadi kurang relevan karena Google tidak bisa membaca preferensi kamu. Kamu juga bisa mengubah preferensi iklan di <a href="https://adssettings.google.com/" target="_blank" rel="noopener" class="text-[#1A8A0A] dark:text-[#39FF14] hover:underline">Google Ads Settings</a>.
+    </p>
+  </div>
+</LegalLayout>

@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../site.config';
+---
+
+<BaseLayout title="Contact" description="Hubungi ByteNesia - Pertanyaan, saran, atau kolaborasi.">
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback" defer></script>
+  <Fragment slot="header">
+    <Header />
+  </Fragment>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center mb-12">
+      <h1 class="text-3xl sm:text-5xl font-extrabold mb-4 text-gray-900 dark:text-white">Contact</h1>
+      <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
+        Punya pertanyaan, saran, atau ingin berkolaborasi? Jangan ragu untuk menghubungi kami!
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Contact Info -->
+      <div class="space-y-6">
+        <div class="bg-white dark:bg-[#161B22] rounded-2xl border border-gray-200 dark:border-[#39FF14]/10 p-6">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/20 flex items-center justify-center">
+              <svg class="w-6 h-6 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-900 dark:text-white">Email</h3>
+              <a href="mailto:halo@bytenesia.web.id" class="text-[#1A8A0A] dark:text-[#39FF14] hover:underline">halo@bytenesia.web.id</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#161B22] rounded-2xl border border-gray-200 dark:border-[#39FF14]/10 p-6">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/20 flex items-center justify-center">
+              <svg class="w-6 h-6 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-900 dark:text-white">Lokasi</h3>
+              <p class="text-gray-500 dark:text-gray-400">Tangerang, Indonesia</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#161B22] rounded-2xl border border-gray-200 dark:border-[#39FF14]/10 p-6">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/20 flex items-center justify-center">
+              <svg class="w-6 h-6 text-[#1A8A0A] dark:text-[#39FF14]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-900 dark:text-white">Respon Time</h3>
+              <p class="text-gray-500 dark:text-gray-400">1-2 hari kerja</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="bg-white dark:bg-[#161B22] rounded-2xl border border-gray-200 dark:border-[#39FF14]/10 p-6 sm:p-8">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Kirim Pesan</h2>
+        <form id="contact-form" action="https://formspree.io/f/mljrknkz" method="POST" class="space-y-5">
+          <input type="hidden" name="_subject" value="Kontak ByteNesia" />
+          <input type="hidden" name="_replyto" value="" id="contact-replyto" />
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nama</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              class="w-full px-4 py-3 bg-gray-50 dark:bg-[#0D1117] border border-gray-200 dark:border-[#39FF14]/20 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#39FF14] focus:border-transparent transition-all min-h-[44px]"
+              placeholder="Nama kamu"
+            />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              class="w-full px-4 py-3 bg-gray-50 dark:bg-[#0D1117] border border-gray-200 dark:border-[#39FF14]/20 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#39FF14] focus:border-transparent transition-all min-h-[44px]"
+              placeholder="email@domain.com"
+            />
+          </div>
+          <div>
+            <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subjek</label>
+            <input
+              type="text"
+              id="subject"
+              name="subject"
+              required
+              class="w-full px-4 py-3 bg-gray-50 dark:bg-[#0D1117] border border-gray-200 dark:border-[#39FF14]/20 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#39FF14] focus:border-transparent transition-all min-h-[44px]"
+              placeholder="Perihal pesan"
+            />
+          </div>
+          <div>
+            <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Pesan</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              required
+              class="w-full px-4 py-3 bg-gray-50 dark:bg-[#0D1117] border border-gray-200 dark:border-[#39FF14]/20 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#39FF14] focus:border-transparent transition-all resize-none min-h-[44px]"
+              placeholder="Tulis pesan kamu di sini..."
+            ></textarea>
+          </div>
+          <div id="turnstile-widget"></div>
+          <button
+            type="submit"
+            class="w-full px-6 py-3.5 bg-[#39FF14] text-[#0D1117] font-bold rounded-xl hover:bg-[#2DD408] transition-colors duration-300 min-h-[44px]"
+          >
+            Kirim Pesan
+          </button>
+          <p id="contact-success" class="hidden text-sm text-[#1A8A0A] dark:text-[#39FF14]">Pesan terkirim. Terima kasih sudah menghubungi ByteNesia!</p>
+          <p id="contact-error" class="hidden text-sm text-red-500">Gagal mengirim. Silakan coba lagi ya.</p>
+          <p id="ts-err" class="hidden text-sm text-red-500">Verifikasi belum selesai. Silakan selesaikan centang keamanan dulu.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    function onloadTurnstileCallback() {
+      if (window.turnstile) {
+        window.turnstile.render(document.getElementById('turnstile-widget'), {
+          sitekey: '0x4AAAAAAFBJ64ca6MTAAVWH',
+          size: 'flexible',
+          theme: 'auto',
+        });
+      }
+    }
+
+    document.getElementById('contact-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const token = document.querySelector('[name="cf-turnstile-response"]')?.value;
+      if (!token) {
+        document.getElementById('ts-err')?.classList.remove('hidden');
+        document.getElementById('turnstile-widget')?.classList.add('ring-2', 'ring-red-500');
+        return;
+      }
+      document.getElementById('ts-err')?.classList.add('hidden');
+      document.getElementById('turnstile-widget')?.classList.remove('ring-2', 'ring-red-500');
+
+      const form = e.target;
+      const replyTo = document.getElementById('contact-replyto');
+      if (replyTo) replyTo.value = document.querySelector('[name="email"]')?.value || '';
+      const btn = form.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      btn.textContent = '...';
+      btn.disabled = true;
+      document.getElementById('contact-error')?.classList.add('hidden');
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          form.style.display = 'none';
+          window.turnstile?.reset();
+          document.getElementById('contact-success')?.classList.remove('hidden');
+        } else {
+          document.getElementById('contact-error')?.classList.remove('hidden');
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      } catch (err) {
+        document.getElementById('contact-error')?.classList.remove('hidden');
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    });
+  </script>
+
+  <Fragment slot="footer">
+    <Footer />
+  </Fragment>
+</BaseLayout>

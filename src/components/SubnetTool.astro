@@ -1,0 +1,538 @@
+---
+import AdSlot from './AdSlot.astro';
+
+export interface Props {
+  lang?: 'id' | 'en';
+}
+
+const { lang = 'id' } = Astro.props;
+const isEn = lang === 'en';
+const t = (id: string, en: string) => (isEn ? en : id);
+
+const articleHref = isEn ? '/en/blog/subnetting-manual-tanpa-kalkulator/' : '/blog/subnetting-manual-tanpa-kalkulator/';
+const seriesHref = isEn ? '/en/series/jaringan/' : '/series/jaringan/';
+
+const messages = {
+  id: {
+    invalid: {
+      EMPTY: 'Isi alamatnya dulu, contoh 192.168.1.0/24',
+      IP_FORMAT: 'Alamat IP tidak valid. Empat oktet angka 0 sampai 255, contoh 192.168.1.1',
+      CIDR_FORMAT: 'Format CIDR tidak valid. Contoh: 192.168.1.0/24',
+      PREFIX_MISSING: 'Prefix-nya belum ada. Tambahkan /24 di akhir alamat.',
+      PREFIX_FORMAT: 'Prefix harus berupa angka.',
+      PREFIX_RANGE: 'Prefix harus antara 0 sampai 32.',
+      MASK_FORMAT: 'Subnet mask harus empat oket, contoh 255.255.255.0',
+      MASK_OCTET: 'Subnet mask harus empat oket angka.',
+      MASK_RANGE: 'Nilai oket subnet mask maksimal 255.',
+      MASK_CONTIGUOUS: 'Subnet mask harus deretan 1 lalu 0, misalnya 255.255.0.0 bukan 255.0.255.0',
+      COUNT_MIN: 'Jumlah subnet minimal 2.',
+      COUNT_MAX: 'Maksimal 1024 subnet sekaligus.',
+      NOT_ENOUGH_BITS: 'Prefix induknya tidak cukup untuk jumlah subnet itu. Butuh prefix yang lebih pendek.',
+      DECIMAL_FORMAT: 'Masukkan angka desimal saja.',
+      DECIMAL_RANGE: 'Nilai desimal IP maksimal 4294967295.',
+    },
+    network: 'Alamat Jaringan',
+    broadcast: 'Alamat Broadcast',
+    netmask: 'Subnet Mask',
+    wildcard: 'Wildcard Mask',
+    firstHost: 'Host Pertama',
+    lastHost: 'Host Terakhir',
+    usable: 'Host Bisa Pakai',
+    total: 'Total Alamat',
+    scope: 'Cakupan',
+    classLabel: 'Kelas',
+    binary: 'Bentuk Biner Alamat Jaringan',
+    resultFor: 'Hasil untuk',
+    copy: 'Salin Hasil',
+    copied: 'Tersalin',
+    scopeValue: {
+      private: 'Privat (RFC 1918)',
+      public: 'Publik',
+      loopback: 'Loopback',
+      'link-local': 'Link-local',
+      cgnat: 'CGNAT',
+      multicast: 'Multicast',
+      reserved: 'Reservasi',
+    },
+    splitSummary: 'dibagi menjadi',
+    subnets: 'subnet',
+    borrowBits: 'Bit dipinjam',
+    totalHosts: 'Total host setelah dibagi',
+  },
+  en: {
+    invalid: {
+      EMPTY: 'Enter an address first, for example 192.168.1.0/24',
+      IP_FORMAT: 'That is not a valid IP address. Four octets, 0 to 255, like 192.168.1.1',
+      CIDR_FORMAT: 'That CIDR notation is not valid. Example: 192.168.1.0/24',
+      PREFIX_MISSING: 'No prefix yet. Append /24 to the end of the address.',
+      PREFIX_FORMAT: 'The prefix has to be a number.',
+      PREFIX_RANGE: 'The prefix must be between 0 and 32.',
+      MASK_FORMAT: 'A subnet mask needs four octets, like 255.255.255.0',
+      MASK_OCTET: 'A subnet mask needs four numeric octets.',
+      MASK_RANGE: 'Each subnet mask octet can be at most 255.',
+      MASK_CONTIGUOUS: 'A subnet mask has to be ones followed by zeros, so 255.255.0.0 is valid but 255.0.255.0 is not',
+      COUNT_MIN: 'At least 2 subnets.',
+      COUNT_MAX: '1024 subnets at a time is the limit.',
+      NOT_ENOUGH_BITS: 'The parent prefix is not long enough for that many subnets. It needs a shorter prefix.',
+      DECIMAL_FORMAT: 'Enter just the decimal number.',
+      DECIMAL_RANGE: 'The largest IP decimal value is 4294967295.',
+    },
+    network: 'Network Address',
+    broadcast: 'Broadcast Address',
+    netmask: 'Subnet Mask',
+    wildcard: 'Wildcard Mask',
+    firstHost: 'First Host',
+    lastHost: 'Last Host',
+    usable: 'Usable Hosts',
+    total: 'Total Addresses',
+    scope: 'Scope',
+    classLabel: 'Class',
+    binary: 'Network Address In Binary',
+    resultFor: 'Result for',
+    copy: 'Copy Result',
+    copied: 'Copied',
+    scopeValue: {
+      private: 'Private (RFC 1918)',
+      public: 'Public',
+      loopback: 'Loopback',
+      'link-local': 'Link-local',
+      cgnat: 'CGNAT',
+      multicast: 'Multicast',
+      reserved: 'Reserved',
+    },
+    splitSummary: 'split into',
+    subnets: 'subnets',
+    borrowBits: 'borrowed bits',
+    totalHosts: 'Total hosts after splitting',
+  },
+};
+
+const cheat = [
+  { prefix: 8, netmask: '255.0.0.0', hosts: '16,777,214', use: t('Jaringan raksasa, hampir tidak pernah dipakai di lab', 'Enormous network, rarely used in a lab') },
+  { prefix: 16, netmask: '255.255.0.0', hosts: '65,534', use: t('Jaringan kampus atau kantor cabang', 'Campus or branch office network') },
+  { prefix: 20, netmask: '255.255.240.0', hosts: '4,094', use: t('Pembagian yang lazim di lingkungan korporat', 'A split you commonly see in corporate environments') },
+  { prefix: 22, netmask: '255.255.252.0', hosts: '1,022', use: t('Satu jaringan fisik jadi empat VLAN', 'One physical network split into four VLANs') },
+  { prefix: 24, netmask: '255.255.255.0', hosts: '254', use: t('Paling umum di jaringan rumah dan lab', 'The most common one in home and lab networks') },
+  { prefix: 26, netmask: '255.255.255.192', hosts: '62', use: t('Subnet per perangkat di lab kecil', 'A subnet per device in a small lab') },
+  { prefix: 30, netmask: '255.255.255.252', hosts: '2', use: t('Tepat satu link antar router', 'Exactly one link between two routers') },
+];
+
+const presets = ['192.168.1.0/24', '10.0.0.0/8', '172.16.0.0/12', '192.168.1.0/26', '10.10.0.0/16'];
+---
+
+<div
+  data-subnet-tool
+  data-lang={lang}
+  data-messages={JSON.stringify(messages[lang])}
+  data-locale={isEn ? 'en-US' : 'id-ID'}
+  class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
+>
+  <header class="max-w-2xl">
+    <p class="font-mono text-sm text-[#1A8A0A] dark:text-[#39FF14] mb-3">/tools/kalkulator-subnet</p>
+    <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 text-gray-900 dark:text-white">
+      {t('Kalkulator Subnet', 'Subnet Calculator')}
+    </h1>
+    <p class="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+      {t(
+        'Masukkan alamat IP dengan notasi CIDR, hasilnya langsung keluar: alamat jaringan, broadcast, subnet mask, jumlah host yang bisa dipakai, dan bentuk binernya. Semuanya dihitung di browser kamu, tidak ada yang dikirim ke server.',
+        'Enter an IP address in CIDR notation and you get the network address, broadcast address, subnet mask, usable host count, and the binary form straight away. Everything is computed in your browser, nothing is sent to a server.'
+      )}
+    </p>
+  </header>
+
+  <section class="mt-10 rounded-2xl border border-gray-200 dark:border-[#39FF14]/20 overflow-hidden">
+    <div class="flex border-b border-gray-200 dark:border-[#39FF14]/20 overflow-x-auto" role="tablist" aria-label={t('Pilih perhitungan', 'Choose a calculation')}>
+      {[
+        { id: 'info', label: t('Info subnet', 'Subnet info') },
+        { id: 'split', label: t('Bagi jadi N', 'Split into N') },
+        { id: 'convert', label: t('Konversi', 'Conversion') },
+      ].map((tab, i) => (
+        <button
+          type="button"
+          role="tab"
+          data-tab={tab.id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          class={`shrink-0 px-5 min-h-[48px] text-sm font-semibold border-b-2 transition-colors ${
+            i === 0
+              ? 'border-[#39FF14] text-[#1A8A0A] dark:text-[#39FF14]'
+              : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+          }`}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="p-5 sm:p-7 space-y-6">
+      <div>
+        <label for="subnet-input" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+          {t('Alamat IP dengan prefix', 'IP address with prefix')}
+        </label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="subnet-input"
+            type="text"
+            inputmode="text"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+            value="192.168.1.0/24"
+            placeholder="192.168.1.0/24"
+            aria-describedby="subnet-hint"
+            class="flex-1 min-h-[48px] px-4 font-mono text-base sm:text-lg rounded-xl border border-gray-300 dark:border-[#39FF14]/25 bg-white dark:bg-[#161B22] text-gray-900 dark:text-white focus:outline-none focus:border-[#1A8A0A] dark:focus:border-[#39FF14] focus:ring-2 focus:ring-[#39FF14]/30"
+          />
+          <button
+            type="button"
+            data-run
+            class="min-h-[48px] px-6 font-semibold rounded-xl bg-[#39FF14] text-[#0D1117] hover:bg-[#2DD408] transition-colors"
+          >
+            {t('Hitung', 'Calculate')}
+          </button>
+        </div>
+        <p id="subnet-hint" class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          {t('Contoh: 192.168.1.0/24', 'Example: 192.168.1.0/24')}
+        </p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {presets.map((p) => (
+            <button
+              type="button"
+              data-preset={p}
+              class="min-h-[36px] px-3 py-1.5 font-mono text-xs rounded-lg border border-gray-200 dark:border-[#39FF14]/20 text-gray-600 dark:text-gray-300 hover:border-[#1A8A0A] dark:hover:border-[#39FF14]"
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div data-panel="split" hidden>
+        <label for="split-count" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+          {t('Jumlah subnet yang diinginkan', 'How many subnets you need')}
+        </label>
+        <input
+          id="split-count"
+          type="number"
+          min="2"
+          max="1024"
+          value="4"
+          class="w-32 min-h-[48px] px-4 font-mono text-base rounded-xl border border-gray-300 dark:border-[#39FF14]/25 bg-white dark:bg-[#161B22] text-gray-900 dark:text-white focus:outline-none focus:border-[#1A8A0A] dark:focus:border-[#39FF14] focus:ring-2 focus:ring-[#39FF14]/30"
+        />
+      </div>
+
+      <div data-panel="convert" hidden class="space-y-5">
+        <div>
+          <label for="convert-mode" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
+            {t('Yang mau dikonversi', 'What to convert')}
+          </label>
+          <select
+            id="convert-mode"
+            class="w-full sm:w-72 min-h-[48px] px-4 rounded-xl border border-gray-300 dark:border-[#39FF14]/25 bg-white dark:bg-[#161B22] text-gray-900 dark:text-white focus:outline-none focus:border-[#1A8A0A] dark:focus:border-[#39FF14]"
+          >
+            <option value="mask2prefix">{t('Subnet mask jadi prefix', 'Subnet mask to prefix')}</option>
+            <option value="prefix2mask">{t('Prefix jadi subnet mask', 'Prefix to subnet mask')}</option>
+            <option value="ip2decimal">{t('IP jadi angka desimal', 'IP to decimal number')}</option>
+            <option value="decimal2ip">{t('Angka desimal jadi IP', 'Decimal number to IP')}</option>
+          </select>
+        </div>
+      </div>
+
+      <div data-error hidden role="alert" class="rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"></div>
+
+      <div data-output aria-live="polite"></div>
+
+      <button type="button" data-copy hidden class="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-lg border border-[#39FF14]/30 text-[#1A8A0A] dark:text-[#39FF14] hover:bg-[#39FF14]/10">
+        {t('Salin Hasil', 'Copy Result')}
+      </button>
+    </div>
+  </section>
+
+  <AdSlot slot="belowArticle" lang={lang} class="mt-10" />
+
+  <section class="mt-14">
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white mb-4">
+      {t('Tabel prefix yang paling sering dipakai', 'The prefix lengths you will actually use')}
+    </h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-6 max-w-2xl">
+      {t(
+        'Hafal baris ini, sebagian besar soal subnetting di ujian atau interview muncul di salah satunya.',
+        'Memorize this table. Most subnetting questions in exams and interviews land on one of these rows.'
+      )}
+    </p>
+    <div class="overflow-x-auto rounded-2xl border border-gray-200 dark:border-[#39FF14]/20">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-white dark:bg-[#161B22] font-mono text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          <tr>
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">CIDR</th>
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">{t('Subnet Mask', 'Subnet Mask')}</th>
+            <th scope="col" class="px-4 py-3 whitespace-nowrap">{t('Host', 'Hosts')}</th>
+            <th scope="col" class="px-4 py-3">{t('Kapan dipakai', 'When to use it')}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-[#39FF14]/10">
+          {cheat.map((row) => (
+            <tr>
+              <td class="px-4 py-3 font-mono whitespace-nowrap text-[#1A8A0A] dark:text-[#39FF14]">/{row.prefix}</td>
+              <td class="px-4 py-3 font-mono whitespace-nowrap">{row.netmask}</td>
+              <td class="px-4 py-3 font-mono whitespace-nowrap">{row.hosts}</td>
+              <td class="px-4 py-3 text-gray-600 dark:text-gray-400">{row.use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-14 prose prose-lg dark:prose-invert max-w-none prose-a:text-[#1A8A0A] dark:prose-a:text-[#39FF14]">
+    <h2>{t('Kenapa /24 jadi 254 host, bukan 256', 'Why /24 gives you 254 hosts, not 256')}</h2>
+    <p>
+      {t(
+        'Prefix /24 berarti 24 bit pertama dikunci sebagai identitas jaringan, sisa 8 bit untuk host. 8 bit itu 256 kombinasi, tapi dua peran sudah dipakai: alamat jaringan sebagai identitas, dan alamat broadcast untuk pengumuman terakhir. Sisa 254 baru bisa dipakai perangkat.',
+        'A /24 prefix locks the first 24 bits as the network identity and leaves 8 bits for hosts. That is 256 combinations, but two are spoken for: the network address as the identity and the broadcast address for last-device announcements. That leaves 254 for real devices.'
+      )}
+    </p>
+    <p>
+      {t(
+        'Aturan ini yang bikin subnetting terasa ribet, dan sering jadi sumber salah hitung. Cara menghitungnya manual ada di',
+        'This rule is what makes subnetting feel fiddly, and it is where most arithmetic mistakes come from. The manual method is covered in'
+      )}{' '}
+      <a href={articleHref}>{t('Subnetting Manual Tanpa Kalkulator', 'Subnetting Manually Without a Calculator')}</a>.
+    </p>
+
+    <h2>{t('Pakai kalkulator ini buat ngecek, bukan buat nyontek', 'Use this to check your work, not to avoid it')}</h2>
+    <p>
+      {t(
+        'Kalkulator ini paling berguna sebagai pembanding. Kerjakan manual dulu, lalu masukkan hasilnya ke sini. Kalau berbeda, sekarang kamu tahu di langkah mana salahnya. Buat paham subnetting dari nol, urutannya ada di',
+        'This is most useful as a second opinion. Do it by hand first, then type your answer in here. When they disagree you now know which step went wrong. To actually understand subnetting from scratch, work through'
+      )}{' '}
+      <a href={seriesHref}>{t('seri Jaringan dari Nol', 'the Networking from Scratch series')}</a>.
+    </p>
+  </section>
+</div>
+
+<script>
+  import { analyze, split, prefixFromMask, maskFromPrefix, toDecimal, fromDecimal, intToIp } from '../lib/subnet';
+
+  interface Msgs {
+    invalid: Record<string, string>;
+    network: string; broadcast: string; netmask: string; wildcard: string;
+    firstHost: string; lastHost: string; usable: string; total: string;
+    scope: string; classLabel: string; binary: string; resultFor: string;
+    copy: string; copied: string;
+    scopeValue: Record<string, string>;
+    splitSummary: string; subnets: string; borrowBits: string; totalHosts: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-subnet-tool]');
+  if (root) {
+    const msgs: Msgs = JSON.parse(root.dataset.messages ?? '{}');
+    const locale = root.dataset.locale ?? 'id-ID';
+    const input = root.querySelector<HTMLInputElement>('#subnet-input')!;
+    const countInput = root.querySelector<HTMLInputElement>('#split-count')!;
+    const convertMode = root.querySelector<HTMLSelectElement>('#convert-mode')!;
+    const errorBox = root.querySelector<HTMLElement>('[data-error]')!;
+    const output = root.querySelector<HTMLElement>('[data-output]')!;
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const runBtn = root.querySelector<HTMLButtonElement>('[data-run]')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+
+    let activeTab = 'info';
+    let lastText = '';
+
+    const esc = (v: string) =>
+      v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+    const nf = (n: number) => n.toLocaleString(locale);
+
+    const showError = (key: string) => {
+      errorBox.textContent = msgs.invalid[key] ?? key;
+      errorBox.hidden = false;
+      output.innerHTML = '';
+      copyBtn.hidden = true;
+      lastText = '';
+    };
+
+    const clearError = () => {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+    };
+
+    const row = (label: string, value: string, mono = true) => `
+      <div class="flex items-baseline justify-between gap-4 py-2.5 border-b border-gray-200 dark:border-[#39FF14]/10 last:border-0">
+        <dt class="text-sm text-gray-600 dark:text-gray-400 shrink-0">${esc(label)}</dt>
+        <dd class="${mono ? 'font-mono text-sm sm:text-base' : 'text-sm sm:text-base'} text-gray-900 dark:text-white text-right break-all">${esc(value)}</dd>
+      </div>`;
+
+    const renderInfo = (value: ReturnType<typeof analyze> extends { ok: true; value: infer V } ? V : never) => {
+      const lines = [
+        row(msgs.network, value.cidr),
+        row(msgs.netmask, value.netmask),
+        row(msgs.wildcard, value.wildcard),
+        row(msgs.broadcast, value.broadcast),
+        row(msgs.firstHost, value.firstHost),
+        row(msgs.lastHost, value.lastHost),
+        row(msgs.usable, `${nf(value.usableHosts)} / ${nf(value.totalAddresses)}`),
+        row(msgs.scope, msgs.scopeValue[value.scope] ?? value.scope, false),
+        row(msgs.classLabel, value.networkClass, false),
+      ].join('');
+
+      return `
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-3 font-mono">${esc(msgs.resultFor)} ${esc(value.cidr)}</p>
+        <dl>${lines}</dl>
+        <div class="mt-5">
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">${esc(msgs.binary)}</p>
+          <p class="font-mono text-xs sm:text-sm break-all px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#161B22] text-gray-700 dark:text-gray-300">${esc(value.binary)}</p>
+        </div>`;
+    };
+
+    const renderSplit = (value: ReturnType<typeof analyze> extends { ok: true; value: infer V } ? V : never, list: any[]) => {
+      const borrow = list[0].prefix - value.prefix;
+      const totalHosts = list.reduce((acc, x) => acc + x.usableHosts, 0);
+      const rows = list
+        .map(
+          (x, i) => `
+        <tr>
+          <td class="px-4 py-2.5 font-mono text-xs text-gray-500 dark:text-gray-500 whitespace-nowrap">${i + 1}</td>
+          <td class="px-4 py-2.5 font-mono text-xs sm:text-sm text-[#1A8A0A] dark:text-[#39FF14] whitespace-nowrap">${esc(x.cidr)}</td>
+          <td class="px-4 py-2.5 font-mono text-xs sm:text-sm whitespace-nowrap">${esc(x.firstHost)}</td>
+          <td class="px-4 py-2.5 font-mono text-xs sm:text-sm whitespace-nowrap">${esc(x.lastHost)}</td>
+          <td class="px-4 py-2.5 font-mono text-xs sm:text-sm whitespace-nowrap">${esc(x.broadcast)}</td>
+          <td class="px-4 py-2.5 font-mono text-xs sm:text-sm text-right whitespace-nowrap">${nf(x.usableHosts)}</td>
+        </tr>`
+        )
+        .join('');
+
+      return `
+        <div class="rounded-xl border border-[#39FF14]/25 bg-[#39FF14]/5 px-4 py-3 mb-5 text-sm text-gray-700 dark:text-gray-200">
+          <strong>${esc(value.cidr)}</strong> ${esc(msgs.splitSummary)} <strong>${list.length}</strong> ${esc(msgs.subnets)} /${list[0].prefix}
+          <span class="block mt-1 text-gray-600 dark:text-gray-400">${borrow} ${esc(msgs.borrowBits)} &middot; ${esc(msgs.totalHosts)} ${nf(totalHosts)}</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-[#39FF14]/20">
+          <table class="w-full text-left">
+            <thead class="bg-white dark:bg-[#161B22] font-mono text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="px-4 py-3">#</th>
+                <th scope="col" class="px-4 py-3 whitespace-nowrap">CIDR</th>
+                <th scope="col" class="px-4 py-3 whitespace-nowrap">${esc(msgs.firstHost)}</th>
+                <th scope="col" class="px-4 py-3 whitespace-nowrap">${esc(msgs.lastHost)}</th>
+                <th scope="col" class="px-4 py-3 whitespace-nowrap">${esc(msgs.broadcast)}</th>
+                <th scope="col" class="px-4 py-3 whitespace-nowrap text-right">${esc(msgs.usable)}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-[#39FF14]/10">${rows}</tbody>
+          </table>
+        </div>`;
+    };
+
+    const renderConvert = (text: string) => `
+      <div class="rounded-xl border border-[#39FF14]/25 bg-[#39FF14]/5 px-4 py-3 font-mono text-base sm:text-lg break-all text-gray-900 dark:text-white">${esc(text)}</div>`;
+
+    const run = () => {
+      const raw = input.value.trim();
+      clearError();
+
+      if (activeTab === 'convert') {
+        const mode = convertMode.value;
+        if (mode === 'mask2prefix') {
+          const r = prefixFromMask(raw);
+          if (!r.ok) return showError(r.error);
+          const text = `/${r.value} = ${intToIp(maskFromPrefix(r.value))}`;
+          output.innerHTML = renderConvert(text);
+          lastText = text;
+        } else if (mode === 'prefix2mask') {
+          const r = analyze(`0.0.0.0${raw.startsWith('/') ? raw : `/${raw}`}`);
+          if (!r.ok) return showError(r.error);
+          const text = `${raw.startsWith('/') ? raw : `/${raw}`} = ${r.value.netmask}`;
+          output.innerHTML = renderConvert(text);
+          lastText = text;
+        } else if (mode === 'ip2decimal') {
+          const r = toDecimal(raw);
+          if (!r.ok) return showError(r.error);
+          const text = `${raw} = ${r.value}`;
+          output.innerHTML = renderConvert(text);
+          lastText = text;
+        } else {
+          const r = fromDecimal(raw);
+          if (!r.ok) return showError(r.error);
+          const text = `${raw} = ${r.value}`;
+          output.innerHTML = renderConvert(text);
+          lastText = text;
+        }
+        copyBtn.hidden = false;
+        return;
+      }
+
+      const base = analyze(raw);
+      if (!base.ok) return showError(base.error);
+
+      if (activeTab === 'info') {
+        output.innerHTML = renderInfo(base.value);
+        lastText = [
+          `${msgs.network}: ${base.value.network}`,
+          `${msgs.netmask}: ${base.value.netmask}`,
+          `${msgs.wildcard}: ${base.value.wildcard}`,
+          `${msgs.broadcast}: ${base.value.broadcast}`,
+          `${msgs.firstHost}: ${base.value.firstHost}`,
+          `${msgs.lastHost}: ${base.value.lastHost}`,
+          `${msgs.usable}: ${base.value.usableHosts}`,
+        ].join('\n');
+      } else {
+        const r = split(raw, Number(countInput.value));
+        if (!r.ok) return showError(r.error);
+        output.innerHTML = renderSplit(base.value, r.value);
+        lastText = r.value.map((x) => x.cidr).join('\n');
+      }
+      copyBtn.hidden = false;
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeTab = tab.dataset.tab ?? 'info';
+        tabs.forEach((t2) => {
+          const on = t2 === tab;
+          t2.setAttribute('aria-selected', on ? 'true' : 'false');
+          t2.className = `shrink-0 px-5 min-h-[48px] text-sm font-semibold border-b-2 transition-colors ${
+            on
+              ? 'border-[#39FF14] text-[#1A8A0A] dark:text-[#39FF14]'
+              : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+          }`;
+        });
+        panels.forEach((p) => {
+          p.hidden = p.dataset.panel !== activeTab;
+        });
+        run();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.value = btn.dataset.preset ?? '';
+        run();
+      });
+    });
+
+    runBtn.addEventListener('click', run);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        run();
+      }
+    });
+    countInput.addEventListener('input', () => activeTab === 'split' && run());
+    convertMode.addEventListener('change', () => activeTab === 'convert' && run());
+
+    copyBtn.addEventListener('click', async () => {
+      if (!lastText) return;
+      const original = copyBtn.textContent;
+      try {
+        await navigator.clipboard.writeText(lastText);
+        copyBtn.textContent = msgs.copied;
+        setTimeout(() => (copyBtn.textContent = original), 2000);
+      } catch {
+        copyBtn.textContent = original;
+      }
+    });
+
+    run();
+  }
+</script>

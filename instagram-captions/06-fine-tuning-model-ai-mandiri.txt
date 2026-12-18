@@ -1,0 +1,8 @@
+Fine-Tuning Model AI: Cara Melatih AI Sendiri di Rumah
+
+Panduan praktis fine-tuning model AI menggunakan hardware seadanya. Dari konsep dasar hingga implementasi dengan LoRA dan QLoRA.
+
+Baca lengkap di bio link!
+bytenesia.afrizalab.my.id/blog
+
+#AI #ArtificialIntelligence #MachineLearning #DeepLearning #TeknologiAI #Teknologi #Sains #Inovasi #Digital #TechNews #AITools #OpenSource #Python #Coding #IndonesiaTech #TechIndonesia #KomunitasTech #artificial-intelligence #machine-learning #technology

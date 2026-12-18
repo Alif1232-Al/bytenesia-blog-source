@@ -1,0 +1,82 @@
+---
+import { prefix, localeOf, type Lang } from '../lib/i18n';
+import { unsplashSrcset } from '../lib/images';
+
+export interface Props {
+  title: string;
+  description?: string;
+  date: Date;
+  category?: string;
+  tags?: string[];
+  slug: string;
+  image?: string;
+  lang?: Lang;
+  seriesLabel?: string;
+  seriesPart?: number;
+}
+
+const {
+  title,
+  description,
+  date,
+  category,
+  tags = [],
+  slug,
+  image,
+  lang = 'id',
+  seriesLabel,
+  seriesPart,
+} = Astro.props;
+const formattedDate = new Date(date).toLocaleDateString(localeOf(lang), { year: 'numeric', month: 'short', day: 'numeric' });
+
+---
+
+<article class="group relative">
+  <a href={`${prefix(lang, '/blog')}/${slug}`} class="block">
+    <div class="relative overflow-hidden rounded-2xl transition-all duration-300 hover:-translate-y-1 bg-white dark:bg-[#161B22] border border-gray-200 dark:border-[#39FF14]/10 hover:border-[#39FF14]/40 transition-colors">
+      {image && (
+        <div class="aspect-[16/9] overflow-hidden">
+          <img
+            src={image}
+            srcset={unsplashSrcset(image)}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            alt={title}
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+            decoding="async"
+            width="800"
+            height="450"
+          />
+        </div>
+      )}
+      <div class="p-6">
+        {seriesLabel && (
+          <p class="font-mono text-xs text-[#1A8A0A] dark:text-[#39FF14] mb-2">
+            {seriesLabel}
+            {seriesPart ? ` · ${lang === 'en' ? 'Part' : 'Bagian'} ${String(seriesPart).padStart(2, '0')}` : ''}
+          </p>
+        )}
+        {category && (
+          <div class="flex items-center gap-2 mb-3">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#1A8A0A] dark:bg-[#39FF14]"></span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">{category}</span>
+          </div>
+        )}
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-[#1A8A0A] dark:group-hover:text-[#39FF14] transition-colors line-clamp-2">{title}</h3>
+        {description && (
+          <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-4 line-clamp-2">{description}</p>
+        )}
+        <div class="flex items-center justify-between">
+          <time datetime={date.toISOString()} class="text-xs text-gray-600 dark:text-gray-400">{formattedDate}</time>
+          {tags.length > 0 && (
+            <div class="flex gap-1.5">
+              {tags.slice(0, 2).map((tag) => (
+                <span class="px-2 py-0.5 text-xs text-[#1A8A0A] dark:text-[#39FF14]/70 bg-[#39FF14]/10 rounded-full">#{tag}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </a>
+</article>
